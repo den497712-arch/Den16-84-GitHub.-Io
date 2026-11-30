@@ -1,0 +1,2662 @@
+<! html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Квиз-подборщик инструментов для селлеров — с демо</title>
+<style>
+:root{--bg:#0f1417;--panel:#161d21;--panel2:#1b2429;--line:#263238;--text:#e8f0ee;--muted:#94a7a1;--accent:#00e5a0;--bad:#ff6b6b;--warn:#ffd166;--info:#5aa9ff;--tg:#2aabee;--mini:#a78bfa;--toast-dur:6000}
+*{box-sizing:border-box}
+html{scrollbar-color:var(--line) var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font-family:inherit}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{position:sticky;top:0;z-index:20;background:rgba(15,20,23,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{max-width:1180px;margin:0 auto;padding:12px 16px 0}
+.brandrow{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.brand .ic{width:26px;height:26px;color:var(--accent)}
+.brand h1{font-size:18px;margin:0;line-height:1.25}
+.brand p{margin:0;font-size:12px;color:var(--muted)}
+.topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.socials{display:flex;gap:6px;align-items:center}
+.socials a{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);color:var(--muted);text-decoration:none}
+.socials a:hover{border-color:var(--accent);color:var(--accent)}
+.socials a[hidden]{display:none}
+.socials .ic{width:18px;height:18px}
+.totalpill{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 14px;text-align:right;flex:none}
+.totalpill span{display:block;font-size:11px;color:var(--muted)}
+.totalpill b{font-size:18px;color:var(--accent)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px}
+.tab{display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;cursor:pointer}
+.tab .ic{width:17px;height:17px}
+.tab:hover{border-color:var(--tc);color:var(--text)}
+.tab[aria-selected="true"]{border-color:var(--tc);color:var(--tc);background:var(--panel2)}
+.tab .badge{font-size:11px;font-weight:600;border-radius:999px;padding:2px 7px;background:var(--tc);color:#08130f}
+.tab .done{width:14px;height:14px;color:var(--accent)}
+.layout{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.content{min-width:0}
+.cathead{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.catic{width:46px;height:46px;border-radius:12px;border:1px solid var(--c);color:var(--c);display:grid;place-items:center;flex:none;background:var(--panel2)}
+.catic .ic{width:24px;height:24px}
+.cathead h2{font-size:20px;margin:0 0 4px}
+.cathead p{margin:0;color:var(--muted);font-size:14px}
+.catchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
+.chip.sum{color:var(--c);border-color:var(--c)}
+.chip.done{color:var(--accent);border-color:var(--accent)}
+.chip.plat{color:var(--info);border-color:var(--info)}
+.quiz{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px;background:var(--panel2)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.qtop h3{margin:0;font-size:15px}
+.qprog{font-size:12px;color:var(--muted)}
+.qblock{margin-bottom:12px}
+.qblock h4{margin:0 0 8px;font-size:14px;font-weight:600}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qopt{text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.35;cursor:pointer}
+.qopt:hover{border-color:var(--c)}
+.qopt[aria-pressed="true"]{border-color:var(--c);color:var(--c);background:#10201c}
+.recbox{margin-top:12px;border:1px dashed var(--c);border-radius:10px;padding:12px;font-size:13px}
+.recbox .rt{color:var(--muted);margin:0 0 6px}
+.recbox .rl{margin:0 0 8px;padding-left:16px}
+.recbox .rs{font-weight:600;color:var(--c)}
+.cat-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) 140px 140px 140px;gap:10px;margin-bottom:14px}
+.toolbar input,.toolbar select{width:100%;background:#0c1113;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font-size:14px}
+.toolbar input:focus,.toolbar select:focus{outline:none;border-color:var(--accent)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.tool{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2);animation:fade .25s ease both}
+.tool.active{border-color:var(--c)}
+.th{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.tname{background:none;border:0;padding:0;color:var(--text);font-size:15px;font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.tname:hover{text-decoration-color:var(--c)}
+.tprice{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tool.active .tprice{color:var(--c)}
+.tpain{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.platbar{display:flex;gap:6px;margin-bottom:10px}
+.platbar button{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:8px 6px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.platbar button[aria-pressed="true"][data-plat="html"]{border-color:var(--accent);color:var(--accent);background:rgba(0,229,160,.06)}
+.platbar button[aria-pressed="true"][data-plat="widget"]{border-color:#f9a03f;color:#f9a03f;background:rgba(249,160,63,.08)}
+.platbar button[aria-pressed="true"][data-plat="bot"]{border-color:var(--tg);color:var(--tg);background:rgba(42,171,238,.08)}
+.platbar button[aria-pressed="true"][data-plat="mini"]{border-color:var(--mini);color:var(--mini);background:rgba(167,139,250,.08)}
+.platbar .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:4px;vertical-align:middle}
+.platbar .dot[data-plat="widget"]{background:#f9a03f}
+.platbar .dot[data-plat="bot"]{background:var(--tg)}
+.platbar .dot[data-plat="mini"]{background:var(--mini)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.seg label{position:relative;display:block}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:block;text-align:center;border:1px solid var(--line);border-radius:8px;padding:8px 4px;font-size:12px;line-height:1.3;cursor:pointer;color:var(--muted)}
+.seg span small{display:block;font-size:11px}
+.seg input:checked+span{border-color:var(--c);color:var(--c);background:rgba(255,255,255,.03);font-weight:600}
+.seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.feat{margin:0;padding-left:16px;font-size:12px;color:var(--muted)}
+.feat li{margin-bottom:4px}
+.tool[data-ver="basic"] .feat .b,.tool[data-ver="pro"] .feat .p{color:var(--text)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted);font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{background:var(--accent);color:#052018;border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
+button.ghost:hover{border-color:var(--accent)}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad);font-weight:500}
+button.small{padding:7px 10px;font-size:13px}
+button.big{width:100%;padding:14px;font-size:16px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.summary{position:sticky;top:132px}
+.summary h3{margin:0 0 10px;font-size:15px}
+.sumtotal{font-size:28px;font-weight:700;color:var(--accent);line-height:1.2}
+.sumcount{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.prepay{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.prepay b{color:var(--warn);font-size:16px}
+.prepay span{display:block;color:var(--muted);font-size:12px}
+.breakdown{border-top:1px solid var(--line);margin-bottom:14px}
+.brow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.brow .bn{color:var(--muted)}
+.brow .bv{font-weight:600}
+.note{color:var(--muted);font-size:12px;margin:10px 0 0}
+.orderchip{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:12px;margin-bottom:12px}
+.mobilebar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(22,29,33,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px;align-items:center;justify-content:space-between;gap:12px}
+.mobilebar .mt{font-size:18px;font-weight:700;color:var(--accent)}
+.mobilebar .mc{font-size:12px;color:var(--muted)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0;max-width:520px;width:calc(100% - 28px)}
+dialog.wide{max-width:780px}
+dialog::backdrop{background:rgba(0,0,0,.68)}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dhead h2{margin:0;font-size:17px}
+.dbody{padding:16px 18px;max-height:62vh;overflow-y:auto}
+.dfoot{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.x{background:none;border:0;color:var(--muted);padding:6px;cursor:pointer}
+.x:hover{color:var(--text)}
+.ogroup{margin-bottom:14px}
+.ogroup h4{margin:0 0 6px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.oline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.oline .on{min-width:0}
+.oline .ov{font-size:11px;color:var(--muted)}
+.oline .op{font-weight:600;white-space:nowrap}
+.ototal{margin-left:auto;font-size:18px;font-weight:700;color:var(--accent)}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+.cmp th,.cmp td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.cmp th{color:var(--muted);font-weight:600}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--c);color:var(--c);border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.stepper{display:flex;gap:6px;padding:12px 18px 0;flex-wrap:wrap}
+.stp{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.stp.cur{border-color:var(--accent);color:var(--accent)}
+.stp.ok{border-color:var(--line);color:var(--text)}
+.stp .n{width:17px;height:17px;border-radius:50%;background:var(--line);color:var(--text);display:grid;place-items:center;font-size:10px;font-weight:700}
+.stp.cur .n{background:var(--accent);color:#052018}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;background:#0c1113;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px 12px;font-size:14px}
+.field textarea{min-height:74px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.field input:user-invalid,.field select:user-invalid,.field textarea:user-invalid{border-color:var(--bad)}
+.errs{color:var(--bad);font-size:13px;margin:10px 0 0;padding-left:16px}
+.cksum{display:flex;gap:14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px}
+.cksum b{display:block;font-size:17px;color:var(--accent)}
+.cksum .pp b{color:var(--warn)}
+.cksum span{color:var(--muted);font-size:12px}
+.contract{background:#0c1113;border:1px solid var(--line);border-radius:10px;padding:14px;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;max-height:300px;overflow-y:auto;margin-bottom:12px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:12px}
+.agree input{width:18px;height:18px;accent-color:var(--accent);flex:none;margin-top:1px}
+.payamt{font-size:34px;font-weight:700;color:var(--warn);line-height:1.1}
+.payrest{font-size:13px;color:var(--muted);margin:4px 0 14px}
+.paytabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.paytab{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:9px 13px;font-size:13px;font-weight:500}
+.paytab[aria-pressed="true"]{border-color:var(--warn);color:var(--warn)}
+.reqrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.reqrow:last-child{border-bottom:0}
+.reqrow .rk{color:var(--muted);font-size:12px}
+.reqrow .rv{font-weight:600;word-break:break-all}
+.donebox{text-align:center;padding:10px 0}
+.donebox .ic{width:52px;height:52px;color:var(--accent);margin-bottom:10px}
+.donebox h3{margin:0 0 6px;font-size:19px}
+.donebox p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.donestat{display:inline-block;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:5px 14px;font-size:13px;margin-bottom:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:20px;z-index:60;background:var(--panel2);border:1px solid var(--accent);border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:center;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 28px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast button{padding:6px 10px;font-size:13px}
+.bump{animation:bump .3s ease}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Демо-блок */
+.demo{margin-top:12px;border:1px dashed var(--line);border-radius:10px;padding:12px;background:#0c1113}
+.demo .dt{font-size:12px;color:var(--info);margin:0 0 8px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.demo .dt button{background:none;border:0;color:var(--muted);font-size:11px;padding:0;cursor:pointer;text-decoration:underline}
+.demo .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.demo .dgrid label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.demo input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:7px 9px;font-size:13px}
+.demo .dres{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px}
+.demo .dres b{color:var(--accent)}
+.demo .dres .bad{color:var(--bad)}
+.demo .drow{display:flex;justify-content:space-between;padding:3px 0;font-size:12px}
+.demo .drow span:first-child{color:var(--muted)}
+.demo select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:7px 9px;font-size:13px}
+/* Живое демо в финале квиза */
+.livedemo{margin-top:12px;border:1px solid var(--c);border-radius:10px;padding:12px;background:#0c1113}
+.livedemo .lh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.livedemo .lt{font-size:13px;font-weight:600;color:var(--c)}
+.livedemo .pick{background:#0c1113;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 10px;font-size:13px;max-width:100%}
+.livedemo .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.livedemo .dgrid label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.livedemo .dgrid input,.livedemo .dgrid textarea,.livedemo .dgrid select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:7px 9px;font-size:13px}
+.livedemo .dgrid textarea{min-height:70px;resize:vertical}
+.livedemo .dres{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.livedemo .dres b{color:var(--accent)}
+.livedemo .dres .bad{color:var(--bad)}
+.livedemo .drow{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:12px}
+.livedemo .drow span:first-child{color:var(--muted)}
+.livedemo .drow b{text-align:right}
+.livedemo .foot{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+/* Формат работы */
+.format{background:rgba(0,229,160,.06);border:1px solid rgba(0,229,160,.3);border-radius:10px;padding:14px;margin-bottom:14px;font-size:13px;line-height:1.6}
+.format h4{margin:0 0 8px;font-size:14px;color:var(--accent)}
+.format p{margin:0 0 6px;color:var(--muted)}
+.format ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+.format li{margin-bottom:3px}
+/* Боль → решение */
+.painmap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.paincard{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel2);font-size:13px}
+.paincard .pt{color:var(--warn);font-weight:600;margin-bottom:6px;font-size:12px}
+.paincard .pd{color:var(--text);margin-bottom:8px;line-height:1.4}
+.paincard .pb{display:flex;gap:6px;flex-wrap:wrap}
+.paincard .pb button{font-size:11px;padding:5px 9px;border-radius:7px}
+/* Печать */
+#printArea{display:none}
+@media print{body>*{display:none!important}#printArea{display:block!important;background:#fff;color:#000;font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;padding:16mm}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.summary{display:none}.mobilebar{display:flex}body{padding-bottom:78px}.toast{bottom:90px}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.painmap{grid-template-columns:1fr}}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr}.qopts{grid-template-columns:1fr}.tools{grid-template-columns:1fr}.topin{padding:10px 12px 0}.layout{padding:12px}.card{padding:14px}.brand h1{font-size:16px}.totalpill b{font-size:16px}.cathead h2{font-size:18px}.payamt{font-size:28px}.dbody{max-height:58vh}.brandrow{gap:8px}.socials a{width:30px;height:30px}.demo .dgrid{grid-template-columns:1fr}.livedemo .dgrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M15 10c3 .3 6 1.5 6 3v5c0 1.7-2.7 3-6 3s-6-1.3-6-3v-3"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 12h11.2L21 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7 15l3-4 3 2 4-6"/></symbol>
+<symbol id="i-tg" viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 3z"/><path d="M9 13l9-6-5 9"/></symbol>
+<symbol id="i-vk" viewBox="0 0 24 24"><path d="M3 8c.5 5 3 9 9 9s8.5-4 9-9h-3c-.3 3-2 5-4 5V8h-3v5c-2 0-3.7-2-4-5z"/></symbol>
+<symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4 1-4-2-5-3m10 6v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6 0C4.6 1.8 3.5 2.1 3.5 2.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 2 8.5c0 4.5 2.7 5.6 5.5 6-.5.5-.5 1-.5 2V22"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+</svg>
+
+<header class="top">
+<div class="topin">
+<div class="brandrow">
+<div class="brand"><svg class="ic"><use href="#i-cart"/></svg><div><h1>Квиз-подборщик инструментов</h1><p>Селлеры WB и Ozon · HTML, виджеты, Telegram-боты и Mini App с живым демо</p></div></div>
+<div class="topright">
+<button class="ghost small" id="aboutBtn" type="button">О разработчике</button>
+<nav class="socials" id="socials" aria-label="Соцсети и GitHub"></nav>
+<div class="totalpill"><span>Текущий заказ</span><b id="headTotal">0 ₽</b></div>
+</div>
+</div>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Категории инструментов"></nav>
+</div>
+</header>
+
+<div class="layout">
+<section class="content card" id="panel" role="tabpanel" tabindex="-1">
+<div class="cathead" id="catHead">
+<div class="catic" id="catIcon"><svg class="ic"><use id="catUse" href="#i-box"/></svg></div>
+<div><h2 id="catName"></h2><p id="catDesc"></p>
+<div class="catchips"><span class="chip sum" id="catSum"></span><span class="chip plat" id="catPlat"></span><span class="chip done" id="catDone" hidden>Зафиксирована</span></div></div>
+</div>
+<div class="painmap" id="painMap"></div>
+<div class="quiz" id="quiz">
+<div class="qtop"><h3>Мини-подбор по категории</h3><span class="qprog" id="qProg"></span></div>
+<div class="qblock"><h4 id="q1Title"></h4><div class="qopts" id="q1Opts"></div></div>
+<div class="qblock"><h4 id="q2Title"></h4><div class="qopts" id="q2Opts"></div></div>
+<div class="recbox" id="recBox" hidden><p class="rt">Рекомендация по вашим ответам</p><ul class="rl" id="recList"></ul><p class="rs" id="recSum"></p></div>
+<div class="livedemo" id="liveDemo" hidden>
+<div class="lh"><span class="lt">Попробуйте прямо сейчас</span><select class="pick" id="livePick" aria-label="Инструмент для живого демо"></select></div>
+<div class="dgrid" id="liveFields"></div>
+<div class="dres" id="liveRes"></div>
+<div class="foot"><button class="small" id="liveAdd">Добавить в заказ</button><button class="ghost small" id="liveMore">О карточке</button></div>
+<p class="note">Демо считает прямо в браузере, данные никуда не отправляются. Это сокращённая версия — полный инструмент умеет больше.</p>
+</div>
+<div class="cat-actions">
+<button id="addRec" disabled>Добавить рекомендацию</button>
+<button class="ghost small" id="addAllBasic">Все базовые HTML</button>
+<button class="ghost small" id="addAllPro">Все Pro HTML</button>
+<button class="ghost small" id="addAllBot">Все боты</button>
+<button class="ghost small" id="addAllMini">Все Mini App</button>
+<button class="danger small" id="clearCat">Очистить категорию</button>
+<button class="ghost small" id="confirmCat">Зафиксировать и дальше</button>
+</div>
+</div>
+<div class="toolbar">
+<input type="search" id="fSearch" placeholder="Поиск по инструментам" aria-label="Поиск по инструментам">
+<select id="fPlat" aria-label="Платформа"><option value="all">Все платформы</option><option value="html">HTML</option><option value="widget">Виджет</option><option value="bot">Telegram-бот</option><option value="mini">Mini App</option></select>
+<select id="fVer" aria-label="Версия"><option value="all">Все версии</option><option value="selected">В заказе</option><option value="basic">Базовые в заказе</option><option value="pro">Pro в заказе</option><option value="none">Не выбраны</option></select>
+<select id="fSort" aria-label="Сортировка"><option value="catalog">По порядку</option><option value="priceAsc">Цена, сначала дешевле</option><option value="priceDesc">Цена, сначала дороже</option><option value="name">По названию</option></select>
+</div>
+<div class="tools" id="tools"></div>
+<div class="empty" id="empty" hidden>Ничего не найдено. <button class="ghost small" id="resetFilters">Сбросить фильтры</button></div>
+</section>
+
+<aside class="summary card" aria-label="Сводка заказа">
+<h3>Сводка заказа</h3>
+<div class="sumtotal" id="sumTotal">0 ₽</div>
+<div class="sumcount" id="sumCount">Позиций: 0</div>
+<div class="prepay"><span>Предоплата 50% для старта работ</span><b id="sumPrepay">0 ₽</b><span id="sumRest">Остаток после приёмки: 0 ₽</span></div>
+<div class="orderchip" id="orderChip" hidden></div>
+<div class="breakdown" id="breakdown"></div>
+<div class="btns">
+<button class="big" id="checkoutBtn">Оформить заказ</button>
+<button class="ghost" id="openOrder">Состав заказа</button>
+<button class="ghost" id="copyOrder">Скопировать</button>
+<button class="ghost" id="csvOrder">CSV</button>
+<button class="danger" id="clearAll">Очистить всё</button>
+</div>
+<p class="note">Каждый инструмент можно заказать в четырёх исполнениях: HTML-файл, виджет для встраивания, Telegram-бот, Mini App. Услуги — отдельной позицией. Суммы складываются и сохраняются между категориями и перезагрузками.</p>
+</aside>
+</div>
+
+<div class="mobilebar">
+<div><div class="mt" id="mobTotal">0 ₽</div><div class="mc" id="mobCount">Позиций: 0</div></div>
+<div class="btns"><button class="ghost small" id="openOrderMob">Состав</button><button id="checkoutBtnMob">Оформить</button></div>
+</div>
+
+<dialog id="orderDlg" aria-labelledby="orderTitle">
+<div class="dhead"><h2 id="orderTitle">Ваш заказ</h2><button class="x" data-close="orderDlg" aria-label="Закрыть"><svg class="ic"><use href="#i-x"/></svg></button></div>
+<div class="dbody" id="orderList"></div>
+<div class="dfoot"><span class="ototal" id="orderTotal">0 ₽</span><button id="checkoutBtn2">Оформить заказ</button><button class="ghost" id="copyOrder2">Скопировать</button><button class="ghost" id="csvOrder2">CSV</button><button class="danger" id="clearAll2">Очистить</button></div>
+</dialog>
+
+<dialog id="detailDlg" aria-labelledby="detailTitle">
+<div class="dhead"><h2 id="detailTitle"></h2><button class="x" data-close="detailDlg" aria-label="Закрыть"><svg class="ic"><use href="#i-x"/></svg></button></div>
+<div class="dbody" id="detailBody"></div>
+<div class="dfoot" id="detailFoot"></div>
+</dialog>
+
+<dialog id="checkoutDlg" class="wide" aria-labelledby="ckTitle">
+<div class="dhead"><h2 id="ckTitle">Оформление заказа</h2><button class="x" data-close="checkoutDlg" aria-label="Закрыть"><svg class="ic"><use href="#i-x"/></svg></button></div>
+<div class="stepper" id="stepper">
+<span class="stp" data-s="0"><span class="n">1</span>Формат и условия</span>
+<span class="stp" data-s="1"><span class="n">2</span>Реквизиты</span>
+<span class="stp" data-s="2"><span class="n">3</span>Договор</span>
+<span class="stp" data-s="3"><span class="n">4</span>Предоплата 50%</span>
+</div>
+<div class="dbody">
+<div class="cksum"><div><span>Сумма заказа</span><b id="ckTotal">0 ₽</b></div><div class="pp"><span>Предоплата 50%</span><b id="ckPrepay">0 ₽</b></div><div><span>Остаток после приёмки</span><b id="ckRest">0 ₽</b></div></div>
+
+<section id="ck0">
+<div class="format">
+<h4>Как я работаю</h4>
+<p>Я работаю официально по договору ГПХ. Договор подписывает мой законный представитель (опекун) — по ст. 29 ГК РФ он совершает сделки от моего имени в моих интересах.</p>
+<ul>
+<li>Оплата: 50% предоплата, 50% после демонстрации работы инструмента.</li>
+<li>Все документы и чек предоставляются. Чек НПД формируется на каждую оплату.</li>
+<li>Договор можно подписать простой электронной подписью (код из СМС) или через «Госключ» (УКЭП).</li>
+<li>Инструменты работают офлайн, без сервера, без подписки.</li>
+<li>Формат «Виджет» — готовый блок с кодом встраивания: ставится на сайт, лендинг или в магазин за пару минут.</li>
+<li>Услуги: настройка и запуск, доработка, обучение, сопровождение — по смете, с фиксированным объёмом работ.</li>
+</ul>
+</div>
+<div class="fgrid">
+<div class="field full"><label for="tContact">Email или Telegram для получения договора и демо</label><input id="tContact" type="text" required minlength="3" placeholder="you@example.com или @nickname"></div>
+<div class="field"><label for="tDays">Срок выполнения, дней</label><input id="tDays" type="number" min="1" max="90" step="1" required value="7"></div>
+<div class="field"><label for="tRev">Круги правок</label><select id="tRev"><option value="1">1 круг</option><option value="2" selected>2 круга</option><option value="3">3 круга</option></select></div>
+<div class="field"><label for="tSup">Поддержка после передачи</label><select id="tSup"><option value="0">Без поддержки</option><option value="14" selected>14 дней</option><option value="30">30 дней</option></select></div>
+<div class="field"><label for="tDel">Формат передачи</label><select id="tDel"><option value="files">HTML-файлы + исходники ботов</option><option value="widgets">Виджеты с кодом встраивания</option><option value="pages">Размещение на GitHub Pages</option><option value="miniapp">Публикация Mini App и бота</option></select></div>
+<div class="field"><label for="tChan">Способ связи</label><select id="tChan"><option value="telegram">Telegram</option><option value="vk">ВКонтакте</option><option value="email">Email</option></select></div>
+<div class="field full"><label for="tComment">Пожелания к результату</label><textarea id="tComment" placeholder="Что важно учесть: брендинг, площадки, категории товаров, токены ботов"></textarea></div>
+</div>
+<div class="btns" style="margin-top:12px"><button class="ghost" id="copyBrief">Скопировать бриф для обсуждения</button><span id="briefLinks" style="display:contents"></span></div>
+<p class="note">Сначала обсудите условия с исполнителем, затем переходите к реквизитам и договору.</p>
+<ul class="errs" id="err0" hidden></ul>
+</section>
+
+<section id="ck1" hidden>
+<div class="fgrid">
+<div class="field full"><h3 style="margin:0;font-size:14px">Исполнитель</h3></div>
+<div class="field"><label for="exName">ФИО</label><input id="exName" type="text" required minlength="3"></div>
+<div class="field"><label for="exInn">ИНН, 10 или 12 цифр</label><input id="exInn" type="text" required inputmode="numeric" pattern="\d{10}|\d{12}" placeholder="12 цифр для самозанятого"></div>
+<div class="field"><label for="exPhone">Телефон для СБП</label><input id="exPhone" type="tel" placeholder="+7 900 000-00-00"></div>
+<div class="field"><label for="exBank">Банк</label><input id="exBank" type="text"></div>
+<div class="field"><label for="exCard">Карта или счёт</label><input id="exCard" type="text" inputmode="numeric"></div>
+<div class="field"><label for="exEmail">Email</label><input id="exEmail" type="email"></div>
+<div class="field full"><h3 style="margin:10px 0 0;font-size:14px">Заказчик</h3></div>
+<div class="field"><label for="cuName">ФИО или организация</label><input id="cuName" type="text" required minlength="3"></div>
+<div class="field"><label for="cuInn">ИНН, если есть</label><input id="cuInn" type="text" inputmode="numeric" pattern="\d{10}|\d{12}"></div>
+<div class="field full"><label for="cuContact">Контакт: Telegram, VK или email</label><input id="cuContact" type="text" required minlength="3"></div>
+</div>
+<p class="note">Реквизиты исполнителя сохраняются в браузере и подставляются в договор и платёжные данные.</p>
+<ul class="errs" id="err1" hidden></ul>
+</section>
+
+<section id="ck2" hidden>
+<div class="contract" id="contractText" tabindex="0"></div>
+<div class="btns" style="margin-bottom:12px"><button class="ghost small" id="copyContract">Скопировать договор</button><button class="ghost small" id="docContract">Скачать .doc</button><button class="ghost small" id="printContract">Печать и PDF</button><button class="ghost small" id="genPdf">Сформировать PDF для «Госключ»</button></div>
+<label class="agree"><input type="checkbox" id="agreeBox"><span>Условия обсуждены, текст договора и спецификация проверены, реквизиты указаны верно. Договор является черновиком и вступает в силу после подписания сторонами.</span></label>
+<ul class="errs" id="err2" hidden></ul>
+</section>
+
+<section id="ck3" hidden>
+<div class="payamt" id="payAmt">0 ₽</div>
+<div class="payrest" id="payRest"></div>
+<div class="paytabs" id="payTabs"><button class="paytab" data-m="sbp" aria-pressed="true">СБП по телефону</button><button class="paytab" data-m="card" aria-pressed="false">Перевод на карту</button><button class="paytab" data-m="invoice" aria-pressed="false">Счёт для юрлица</button></div>
+<div id="payReq"></div>
+<div class="reqrow"><span><span class="rk">Назначение платежа</span><br><span class="rv" id="payPurpose"></span></span><button class="ghost small" id="copyPurpose">Копировать</button></div>
+<p class="note">После перевода нажмите кнопку подтверждения. Исполнитель сверит поступление и начнёт работу. Чек НПД формируется на каждую оплату.</p>
+<ul class="errs" id="err3" hidden></ul>
+</section>
+
+<section id="ck4" hidden>
+<div class="donebox">
+<svg class="ic"><use href="#i-check"/></svg>
+<h3>Заказ оформлен</h3>
+<p id="doneInfo"></p>
+<div class="donestat">Ожидает подтверждения предоплаты</div>
+<div class="btns" style="justify-content:center"><button id="copyOrderMsg">Скопировать сообщение исполнителю</button><button class="ghost" id="doneClose">Закрыть</button></div>
+</div>
+</section>
+</div>
+<div class="dfoot">
+<button class="ghost" id="ckBack">Назад</button>
+<button id="ckNext">Далее</button>
+<span class="note" id="ckHint" style="margin:0 0 0 auto"></span>
+</div>
+</dialog>
+
+<dialog id="aboutDlg" aria-labelledby="aboutTitle">
+<div class="dhead"><h2 id="aboutTitle">О разработчике</h2><button class="x" data-close="aboutDlg" aria-label="Закрыть"><svg class="ic"><use href="#i-x"/></svg></button></div>
+<div class="dbody"><p style="color:var(--muted);font-size:14px;margin:0 0 10px">Алексей. Инструменты для селлеров маркетплейсов: калькуляторы, генераторы, автоматизация. 28 позиций (22 инструмента и 6 услуг) × 4 формата (HTML, виджет, Telegram-бот, Mini App) в восьми категориях.</p><p style="color:var(--muted);font-size:14px;margin:0">Подборщик работает офлайн, данные хранятся локально.</p></div>
+<div class="dfoot"><button data-close="aboutDlg">Закрыть</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>Вернуть</button></div>
+<div id="printArea"></div>
+<noscript><p style="padding:16px;color:#ff6b6b">Для работы подборщика нужен включённый JavaScript.</p></noscript>
+
+<script>
+(() => {
+"use strict";
+
+/* ============================================================
+ * КОНСТАНТЫ
+ * ============================================================ */
+const SOCIALS = {
+  telegram: "",   // "https://t.me/username"
+  vk: "",         // "https://vk.com/username"
+  github: "",     // "https://github.com/username"
+  site: ""        // "https://example.com"
+};
+
+const STORE = "seller-order-config-v5";
+const ORDERKEY = "seller-last-order-v5";
+const TOAST_DURATION = 6000;
+
+const nf = new Intl.NumberFormat("ru-RU");
+const money = v => nf.format(Math.round(v)) + " ₽";
+const $ = id => document.getElementById(id);
+
+const PLATFORMS = {
+  html: { id: "html", label: "HTML", short: "HTML", color: "#00e5a0", mult: 1,     extra: "файл для самостоятельного размещения" },
+  widget: { id: "widget", label: "Виджет", short: "Видж", color: "#f9a03f", mult: 1.4, extra: "встраиваемый блок для сайта, лендинга или магазина" },
+  bot:  { id: "bot",  label: "Telegram-бот", short: "Бот", color: "#2aabee", mult: 1.6, extra: "бот на вашем сервере с вашим токеном" },
+  mini: { id: "mini", label: "Mini App", short: "Mini", color: "#a78bfa", mult: 2.1, extra: "Mini App внутри Telegram, публикация и меню" }
+};
+const PLAT_LIST = ["html", "widget", "bot", "mini"];
+
+/* 7 категорий с картой болей */
+const CATS = [
+  {id:"log",n:"Логистика и упаковка",s:"Логистика",c:"#5aa9ff",i:"box",d:"Объёмный вес, коробки и стоимость доставки.",q1:{q:"Что дороже всего в логистике?",o:[
+    {t:"Доставка из-за габаритов",tools:["t01","t02"]},
+    {t:"Коробки не вмещают товар",tools:["t01"]},
+    {t:"Не знаю, считают по весу или объёму",tools:["t02"]},
+    {t:"Всё вместе",tools:["t01","t02"]}]},
+   pains:[
+    {p:"Плачу за объёмный вес больше, чем за товар",tools:["t02"]},
+    {p:"Товар не влезает в коробку — переплачиваю за упаковку",tools:["t01"]}]},
+  {id:"eco",n:"Экономика",s:"Экономика",c:"#00e5a0",i:"coins",d:"Маржа, СПП, брак и возвраты.",q1:{q:"Где теряются деньги?",o:[
+    {t:"Не вижу реальную маржу",tools:["t03","t05"]},
+    {t:"СПП и скидки путают цену",tools:["t04"]},
+    {t:"Брак, возвраты и хранение",tools:["t05"]},
+    {t:"Во всём сразу",tools:["t03","t04","t05"]}]},
+   pains:[
+    {p:"Не понимаю, сколько реально зарабатываю с единицы",tools:["t03"]},
+    {p:"СПП и скидки съедают прибыль — не вижу, где дно",tools:["t04"]}]},
+  {id:"ads",n:"Реклама",s:"Реклама",c:"#ffd166",i:"target",d:"ACOS, ставки и сценарии цена против рекламы.",q1:{q:"Что происходит с рекламой?",o:[
+    {t:"Ставки растут, ACOS не контролирую",tools:["t06"]},
+    {t:"Не знаю, что выгоднее: цена или ставка",tools:["t07"],pro:true},
+    {t:"Реклама съедает маржу",tools:["t06","t07"]},
+    {t:"Хочу масштабировать без убытка",tools:["t06","t07"],pro:true}]},
+   pains:[
+    {p:"Реклама дорожает, а прибыль падает",tools:["t06"]},
+    {p:"Не знаю, что выгоднее: поднять цену или ставку",tools:["t07"]}]},
+  {id:"card",n:"Карточки",s:"Карточки",c:"#ff8fb1",i:"card",d:"SEO, проверки и этикетки со штрихкодом.",q1:{q:"Что мешает карточкам?",o:[
+    {t:"Товар не находят в поиске",tools:["t08","t21"],pro:true},
+    {t:"Ошибки и запрещённые слова",tools:["t09"]},
+    {t:"Этикетки и штрихкоды вручную",tools:["t10"]},
+    {t:"Всё вместе",tools:["t08","t09","t10"]}]},
+   pains:[
+    {p:"Товар не находят — трафик падает",tools:["t08"]},
+    {p:"Карточка уходит в бан или пессимизацию",tools:["t09"]}]},
+  {id:"stock",n:"Склад и поставки",s:"Склад",c:"#c792ea",i:"layers",d:"Остатки, точка заказа и план поставок.",q1:{q:"Что с остатками?",o:[
+    {t:"Ухожу в out-of-stock",tools:["t12"]},
+    {t:"Не знаю, когда и сколько заказать",tools:["t11"]},
+    {t:"Сезонность не учтена",tools:["t11"],pro:true},
+    {t:"Товары в пути не учитываются",tools:["t12"],pro:true}]},
+   pains:[
+    {p:"Товар заканчивается внезапно — теряю позиции",tools:["t12"]},
+    {p:"Не знаю, когда и сколько заказать",tools:["t11"]}]},
+  {id:"data",n:"Данные и управление",s:"Данные",c:"#ff9f6b",i:"table",d:"CSV-прайсы, задачи и запуск товара.",q1:{q:"Где больше всего рутины?",o:[
+    {t:"Прайсы и CSV",tools:["t13"]},
+    {t:"Задачи и дедлайны",tools:["t14"]},
+    {t:"Запуск нового товара",tools:["t15"]},
+    {t:"Во всём",tools:["t13","t14","t15"]}]},
+   pains:[
+    {p:"Тону в прайсах и CSV — ошибки при наценке",tools:["t13"]},
+    {p:"Задачи теряются, дедлайны срываются",tools:["t14"]}]},
+  {id:"anal",n:"Аналитика и деньги",s:"Аналитика",c:"#4dd0e1",i:"chart",d:"Налоги, самовыкуп, ABC, отзывы, позиции и KPI.",q1:{q:"Что нужно разобрать?",o:[
+    {t:"Налоги и режимы",tools:["t16"]},
+    {t:"Самовыкуп для рейтинга",tools:["t17"]},
+    {t:"ABC/XYZ по ассортименту",tools:["t18"]},
+    {t:"Отзывы и позиции",tools:["t19","t21"]},
+    {t:"Дашборд KPI магазина",tools:["t22"]}]},
+   pains:[
+    {p:"Не знаю, какой налоговый режим выгоднее",tools:["t16"]},
+    {p:"Отзывы тонут — не вижу, что чинить",tools:["t19"]}]},
+  {id:"srv",n:"Услуги",s:"Услуги",c:"#f9a03f",i:"doc",d:"Настройка, доработка, обучение, сопровождение и индивидуальная разработка.",q1:{q:"Что нужно прямо сейчас?",o:[
+    {t:"Запустить и настроить готовый инструмент",tools:["s01"]},
+    {t:"Доработать под мою специфику",tools:["s02"]},
+    {t:"Объяснить, как этим пользоваться",tools:["s03"]},
+    {t:"Вести инструмент после передачи",tools:["s04"]},
+    {t:"Связать с моими системами",tools:["s05"]},
+    {t:"Нужен инструмент под мою задачу",tools:["s06"]}]},
+   pains:[
+    {p:"Инструмент есть, но не настроен и не запущен",tools:["s01"]},
+    {p:"Не хватает функций под мой процесс",tools:["s02","s06"]}]}
+];
+
+const DEPTH = {q:"Какой уровень нужен?",o:[
+  {t:"Одна цифра прямо сейчас",pro:false},
+  {t:"Сценарии, графики и история",pro:true},
+  {t:"Под ключ и настройка",pro:true,all:true},
+  {t:"Начну с базового",pro:false}
+]};
+
+const TOOLS = [
+  {id:"t01",cat:"log",n:"Калькулятор упаковки",b:2000,p:3500,pain:"Объём, вместимость коробки и стоимость доставки.",fb:"Объём, объёмный вес, сколько единиц влезает, стоимость.",fp:"3 сценария упаковки, экономия в рублях, подбор сетки.",demo:"pack"},
+  {id:"t02",cat:"log",n:"Калькулятор объёма и веса",b:1500,p:3000,pain:"Объёмный вес и тарификация доставки.",fb:"Объём, объёмный вес, стоимость по объёму и по весу.",fp:"Вес тары, сравнение с тарифом склада, брутто.",demo:"volume"},
+  {id:"t03",cat:"eco",n:"Калькулятор маржи",b:1500,p:3000,pain:"Маржа, маржинальность и безубыточная цена.",fb:"Маржа, маржинальность, безубыточность.",fp:"Пресеты WB, Ozon, Яндекс, история 5 расчётов.",demo:"margin"},
+  {id:"t04",cat:"eco",n:"Калькулятор реальной цены (СПП)",b:2000,p:3500,pain:"Цена покупателя и прибыль с учётом СПП.",fb:"Цена покупателя, комиссия, чистая прибыль.",fp:"Сравнение с СПП и без, своя скидка вместо СПП.",demo:"spp"},
+  {id:"t05",cat:"eco",n:"Экономика брака и возвратов",b:2500,p:4000,pain:"Потери на браке, возвратах и хранении.",fb:"Прибыль партии, потери на браке, возвратах, хранении.",fp:"Безубыточность с браком, график потерь.",demo:"defect"},
+  {id:"t06",cat:"ads",n:"Калькулятор ACOS и ставок",b:2000,p:3500,pain:"ACOS, ДРР и безубыточная ставка.",fb:"ACOS, ДРР, прибыль, безубыточная ставка.",fp:"Сценарии цена +10% и ставка +20%, максимальная ставка.",demo:"acos"},
+  {id:"t07",cat:"ads",n:"Сценарии цена и реклама",b:1500,p:3000,pain:"Что выгоднее: поднять цену или ставку.",fb:"Прибыль в двух сценариях, выбор выгодного.",fp:"Настраиваемые проценты, график, сохранение сценариев.",demo:"priceads"},
+  {id:"t08",cat:"card",n:"SEO-генератор",b:2000,p:3500,pain:"Заголовок, описание и буллеты по шаблонам.",fb:"Заголовок с лимитом площадки, описание, буллеты, ключи.",fp:"Проверка ИИ-лексики, подсчёт вхождений ключей.",demo:"seo"},
+  {id:"t09",cat:"card",n:"Чек-лист карточки",b:1500,p:3000,pain:"Длина, ключи и запрещённые слова.",fb:"Список ошибок и предупреждений.",fp:"Оценка готовности, капс, эмодзи, ссылки на требования.",demo:"checklist"},
+  {id:"t10",cat:"card",n:"Генератор этикеток",b:1500,p:3000,pain:"Этикетки со штрихкодом для печати.",fb:"Превью, CODE128, печать сеткой на A4.",fp:"Листы A4 и A6, экспорт в PDF через печать.",demo:"labels"},
+  {id:"t11",cat:"stock",n:"Планировщик поставок",b:3000,p:5000,pain:"Покрытие запаса, точка заказа, статусы SKU.",fb:"Таблица SKU, покрытие, точка заказа, CSV.",fp:"Сезонность и график поставок по месяцам.",demo:"supply"},
+  {id:"t12",cat:"stock",n:"Калькулятор остатков",b:1500,p:3000,pain:"На сколько дней хватит товара.",fb:"Дни покрытия и дата заказа.",fp:"Товары в пути, риск out-of-stock.",demo:"stock"},
+  {id:"t13",cat:"data",n:"Обработчик CSV-прайсов",b:2500,p:4000,pain:"Наценка и очистка прайса без Excel.",fb:"Наценка, очистка пробелов, CSV с BOM.",fp:"XLSX и валидация отрицательных цен.",demo:"csvprice"},
+  {id:"t14",cat:"data",n:"Kanban-трекер задач",b:1500,p:3000,pain:"Задачи селлера: сделать, в процессе, готово.",fb:"Колонки, добавление и удаление, localStorage.",fp:"Дедлайны и напоминания.",demo:"kanban"},
+  {id:"t15",cat:"data",n:"Чек-лист запуска товара",b:1500,p:3000,pain:"План от ниши до первой продажи.",fb:"Шаги и сохранение прогресса.",fp:"Экспорт в PDF и прогресс по этапам.",demo:"launch"},
+  {id:"t16",cat:"anal",n:"Калькулятор налогов",b:2000,p:4000,pain:"Сравнение НПД, УСН и ОСНО для селлера.",fb:"Налог и прибыль по режимам, лучший режим.",fp:"НДС, регионы, АУСН, график сравнения.",demo:"tax"},
+  {id:"t17",cat:"anal",n:"Калькулятор самовыкупа",b:2000,p:3500,pain:"Стоимость выкупа и цена балла рейтинга.",fb:"Убыток на выкуп, нужно выкупов для цели.",fp:"Сравнение с рекламой и скидкой, график.",demo:"selfbuy"},
+  {id:"t18",cat:"anal",n:"ABC/XYZ-анализ",b:2500,p:4000,pain:"Разбивка ассортимента по вкладу и стабильности.",fb:"Загрузка CSV, ABC, XYZ, таблица.",fp:"Матрица AX–CZ, фильтры, экспорт.",demo:"abcxyz"},
+  {id:"t19",cat:"anal",n:"Анализатор отзывов",b:2000,p:3500,pain:"Тональность и частые жалобы.",fb:"Позитив/негатив, топ-жалоб.",fp:"Учёт отрицаний, динамика, график.",demo:"reviews"},
+  {id:"t20",cat:"anal",n:"Генератор документов",b:2000,p:3500,pain:"ТОРГ-12, УПД, акт сверки, счёт.",fb:"Шаблон ТОРГ-12, реквизиты, печать.",fp:"4 шаблона, экспорт HTML, сохранение реквизитов.",demo:"docs"},
+  {id:"t21",cat:"card",n:"Калькулятор позиции в поиске",b:1500,p:3000,pain:"Сколько заказов нужно для роста в топ.",fb:"Оценка заказов и срока.",fp:"Показы, клики, бюджет, график прогноза.",demo:"position"},
+  {id:"t22",cat:"anal",n:"Дашборд «Пульс магазина»",b:2500,p:4500,pain:"KPI магазина на одной странице.",fb:"Выручка, заказы, средний чек, алерты.",fp:"7 дней, конверсия, CTR, графики, CSV.",demo:"kpi"},
+  {id:"s01",cat:"srv",svc:true,n:"Настройка и запуск",b:3000,p:5000,pain:"Инструмент есть, но не настроен, не запущен и не работает с вашими данными.",fb:"Подключение, токены, развёртывание, наполнение, проверка на ваших данных.",fp:"Развёртывание на вашем сервере, интеграция с площадками, обучение команды.",demo:"setup"},
+  {id:"s02",cat:"srv",svc:true,n:"Доработка и кастомизация",b:4500,p:8000,pain:"Готового инструмента не хватает под вашу специфику.",fb:"Правка существующего инструмента: новые поля, формулы, блоки, выгрузка.",fp:"Переработка интерфейса, новые сценарии, интеграция с вашими системами.",demo:"custom"},
+  {id:"s03",cat:"srv",svc:true,n:"Обучение и документация",b:2500,p:4500,pain:"Инструмент есть, а команда им не умеет пользоваться.",fb:"Видео-инструкция и разбор сценариев на ваших товарах.",fp:"Обучающий курс, чек-листы, сессия вопросов-ответов с разработчиком.",demo:"train"},
+  {id:"s04",cat:"srv",svc:true,n:"Сопровождение 30 дней",b:4000,p:7500,pain:"Инструмент работает, но рядом нужен человек, который подстрахует.",fb:"30 дней поддержки: мелкие правки, консультации, разбор ситуаций.",fp:"Приоритетная связь, расширенное окно правок, обновления под площадки.",demo:"support"},
+  {id:"s05",cat:"srv",svc:true,n:"Интеграция и выгрузка данных",b:6000,p:10000,pain:"Данные из инструментов не доезжают до ваших таблиц и систем.",fb:"Выгрузка в Excel/CSV, API, Google Sheets, вебхуки.",fp:"Двусторонняя синхронизация, автообновление, обработка ошибок.",demo:"integr"},
+  {id:"s06",cat:"srv",svc:true,n:"Разработка с нуля под задачу",b:12000,p:20000,pain:"Готовых инструментов под ваш процесс не существует.",fb:"Индивидуальный инструмент по вашему сценарию: ТЗ, прототип, запуск.",fp:"Документация, тесты, поддержка после запуска, обновления.",demo:"bespoke"}
+];
+
+const DELIV = {
+  files: "HTML-файлы, виджеты, исходники ботов и Mini App",
+  pages: "размещение на GitHub Pages + боты",
+  miniapp: "публикация Mini App и бота",
+  widgets: "виджеты с кодом встраивания и инструкцией"
+};
+
+/* ============================================================
+ * ДЕМО-КАЛЬКУЛЯТОРЫ
+ * ============================================================ */
+const DEMOS = {
+  volume: {
+    title: "Демо: объёмный вес",
+    fields: [
+      {id:"d_l", label:"Длина, см", val:30},
+      {id:"d_w", label:"Ширина, см", val:20},
+      {id:"d_h", label:"Высота, см", val:15},
+      {id:"d_kg", label:"Факт. вес, кг", val:1.2}
+    ],
+    calc: (v) => {
+      const vol = v.d_l * v.d_w * v.d_h;
+      const vw = vol / 5000;
+      const pay = Math.max(vw, v.d_kg);
+      return {
+        rows: [
+          ["Объём", vol.toFixed(0) + " см³"],
+          ["Объёмный вес", vw.toFixed(2) + " кг"],
+          ["Оплачиваемый вес", pay.toFixed(2) + " кг"],
+          ["Переплата за объём", (pay - v.d_kg > 0 ? (pay - v.d_kg).toFixed(2) + " кг" : "нет")]
+        ]
+      };
+    }
+  },
+  margin: {
+    title: "Демо: калькулятор маржи",
+    fields: [
+      {id:"m_p", label:"Цена, ₽", val:2500},
+      {id:"m_c", label:"Себестоимость, ₽", val:1200},
+      {id:"m_k", label:"Комиссия, %", val:15},
+      {id:"m_l", label:"Логистика, ₽", val:150},
+      {id:"m_t", label:"Налог, %", val:6}
+    ],
+    calc: (v) => {
+      const comm = v.m_p * v.m_k / 100;
+      const tax = v.m_p * v.m_t / 100;
+      const margin = v.m_p - v.m_c - v.m_l - comm - tax;
+      const pct = v.m_p > 0 ? margin / v.m_p * 100 : 0;
+      const denom = 1 - v.m_k / 100 - v.m_t / 100;
+      const be = denom > 0 ? (v.m_c + v.m_l) / denom : null;
+      return {
+        rows: [
+          ["Маржа", (margin < 0 ? "−" : "") + money(Math.abs(margin))],
+          ["Маржинальность", pct.toFixed(1) + "%"],
+          ["Безубыточная цена", be ? money(be) : "недостижима"],
+          ["Комиссия", money(comm)],
+          ["Налог", money(tax)]
+        ],
+        bad: margin < 0
+      };
+    }
+  },
+  spp: {
+    title: "Демо: СПП и скидки",
+    fields: [
+      {id:"s_p", label:"Цена до скидок, ₽", val:3000},
+      {id:"s_spp", label:"СПП, %", val:10},
+      {id:"s_d", label:"Скидка продавца, %", val:5},
+      {id:"s_k", label:"Комиссия, %", val:15},
+      {id:"s_c", label:"Себестоимость, ₽", val:1200}
+    ],
+    calc: (v) => {
+      const buyer = v.s_p * (1 - v.s_spp / 100) * (1 - v.s_d / 100);
+      const comm = buyer * v.s_k / 100;
+      const payout = buyer - comm;
+      const profit = payout - v.s_c;
+      return {
+        rows: [
+          ["Цена покупателя", money(buyer)],
+          ["Комиссия", money(comm)],
+          ["Выплата селлеру", money(payout)],
+          ["Прибыль", (profit < 0 ? "−" : "") + money(Math.abs(profit))],
+          ["Скидка суммарно", (v.s_spp + v.s_d - v.s_spp * v.s_d / 100).toFixed(1) + "%"]
+        ],
+        bad: profit < 0
+      };
+    }
+  },
+  acos: {
+    title: "Демо: ACOS и реклама",
+    fields: [
+      {id:"a_ad", label:"Расход на рекламу, ₽", val:8000},
+      {id:"a_rev", label:"Рекламная выручка, ₽", val:40000},
+      {id:"a_m", label:"Маржа до рекламы, %", val:25}
+    ],
+    calc: (v) => {
+      const acos = v.a_rev > 0 ? v.a_ad / v.a_rev * 100 : 0;
+      const profit = v.a_rev * v.a_m / 100 - v.a_ad;
+      return {
+        rows: [
+          ["ACOS", acos.toFixed(1) + "%"],
+          ["Маржа до рекламы", v.a_m + "%"],
+          ["Прибыль после рекламы", (profit < 0 ? "−" : "") + money(Math.abs(profit))],
+          ["Макс. допустимый ACOS", v.a_m + "%"]
+        ],
+        bad: acos > v.a_m
+      };
+    }
+  },
+  stock: {
+    title: "Демо: остатки",
+    fields: [
+      {id:"st_o", label:"Остаток, шт", val:120},
+      {id:"st_s", label:"Продаж в день", val:8},
+      {id:"st_d", label:"Срок поставки, дней", val:14}
+    ],
+    calc: (v) => {
+      const days = v.st_s > 0 ? v.st_o / v.st_s : Infinity;
+      const orderIn = Math.max(0, Math.floor(days - v.st_d));
+      const need = Math.max(0, Math.ceil(v.st_s * v.st_d) - v.st_o);
+      return {
+        rows: [
+          ["Хватит на", (isFinite(days) ? days.toFixed(0) + " дней" : "бесконечно")],
+          ["Заказать через", orderIn + " дней"],
+          ["Нужно докупить", need + " шт"],
+          ["Статус", days < v.st_d ? "срочно" : days < v.st_d * 2 ? "скоро" : "ок"]
+        ],
+        bad: days < v.st_d
+      };
+    }
+  },
+  tax: {
+    title: "Демо: налоги",
+    fields: [
+      {id:"tx_rev", label:"Выручка за год, ₽", val:2400000},
+      {id:"tx_exp", label:"Расходы за год, ₽", val:1400000}
+    ],
+    calc: (v) => {
+      const npd = v.tx_rev * 0.06;
+      const usn6 = v.tx_rev * 0.06;
+      const usn15 = Math.max(0, (v.tx_rev - v.tx_exp) * 0.15);
+      const opts = [
+        {n:"НПД 6%", v:npd},
+        {n:"УСН 6%", v:usn6},
+        {n:"УСН 15%", v:usn15}
+      ];
+      const best = opts.reduce((a, b) => a.v < b.v ? a : b);
+      return {
+        rows: opts.map(o => [o.n, money(o.v)]).concat([["Лучший режим", best.n]])
+      };
+    }
+  },
+  reviews: {
+    title: "Демо: анализ отзывов",
+    fields: [
+      {id:"r_txt", label:"Вставьте отзывы (по одному в строке)", val:"Отличный товар, всё пришло быстро\nУжасное качество, сломалось через день\nХорошо, но упаковка помята\nНе рекомендую, продавец не отвечает\nСупер, буду заказывать ещё\nПлохо, не соответствует описанию", type:"textarea"}
+    ],
+    calc: (v) => {
+      const lines = String(v.r_txt || "").split("\n").map(s => s.trim()).filter(Boolean);
+      const pos = ["отличн","хорош","супер","рекоменд","быстро","качеств","довол","нрав","прекрасн","удобн"];
+      const neg = ["ужасн","плох","сломал","не соответств","не рекоменд","не отвеча","брак","обман","разочаров","помят"];
+      let p = 0, n = 0, neu = 0;
+      const posWords = {}, negWords = {};
+      lines.forEach(l => {
+        const low = l.toLowerCase();
+        const hasP = pos.some(w => low.includes(w));
+        const hasN = neg.some(w => low.includes(w));
+        if (hasP && !hasN) { p++; pos.forEach(w => { if (low.includes(w)) posWords[w] = (posWords[w]||0)+1; }); }
+        else if (hasN && !hasP) { n++; neg.forEach(w => { if (low.includes(w)) negWords[w] = (negWords[w]||0)+1; }); }
+        else neu++;
+      });
+      const top = obj => Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([w,c])=>w+" ("+c+")").join(", ") || "—";
+      return {
+        rows: [
+          ["Всего отзывов", lines.length],
+          ["Позитивных", p],
+          ["Негативных", n],
+          ["Нейтральных", neu],
+          ["Топ похвал", top(posWords)],
+          ["Топ жалоб", top(negWords)]
+        ],
+        bad: n > p
+      };
+    }
+  },
+
+  pack: {
+    title: "Демо: калькулятор упаковки",
+    fields: [
+      {id:"pk_dl", label:"Товар: длина, см", val:20},
+      {id:"pk_dw", label:"Товар: ширина, см", val:15},
+      {id:"pk_dh", label:"Товар: высота, см", val:8},
+      {id:"pk_bl", label:"Коробка: длина, см", val:60},
+      {id:"pk_bw", label:"Коробка: ширина, см", val:40},
+      {id:"pk_bh", label:"Коробка: высота, см", val:30},
+      {id:"pk_qty", label:"Сейчас в коробке, шт", val:6}
+    ],
+    calc: (v) => {
+      const fits = Math.floor(v.pk_bl / v.pk_dl) * Math.floor(v.pk_bw / v.pk_dw) * Math.floor(v.pk_bh / v.pk_dh);
+      const vol = v.pk_bl * v.pk_bw * v.pk_bh;
+      const vw = vol / 5000;
+      const load = fits > 0 ? Math.round(v.pk_qty / fits * 100) : 0;
+      return {
+        rows: [
+          ["Влезает в коробку", fits + " шт"],
+          ["Сейчас в коробке", v.pk_qty + " шт"],
+          ["Загрузка коробки", load + "%", load < 60 ? "bad" : "ok"],
+          ["Объём коробки", Math.round(vol) + " см³"],
+          ["Объёмный вес", vw.toFixed(2) + " кг"],
+          ["Свободных мест", Math.max(0, fits - v.pk_qty) + " шт"]
+        ]
+      };
+    }
+  },
+
+  defect: {
+    title: "Демо: экономика брака и возвратов",
+    fields: [
+      {id:"df_qty", label:"Партия, шт", val:100},
+      {id:"df_cost", label:"Себестоимость ед., ₽", val:1200},
+      {id:"df_price", label:"Цена продажи, ₽", val:2500},
+      {id:"df_def", label:"Брак, %", val:5},
+      {id:"df_ret", label:"Возвраты, %", val:3},
+      {id:"df_k", label:"Комиссия площадки, %", val:15},
+      {id:"df_log", label:"Логистика на ед., ₽", val:150}
+    ],
+    calc: (v) => {
+      const unit = v.df_price - v.df_price * v.df_k / 100 - v.df_log;
+      const ideal = v.df_qty * (unit - v.df_cost);
+      const sold = v.df_qty * (1 - v.df_def / 100) * (1 - v.df_ret / 100);
+      const profit = sold * unit - v.df_qty * v.df_cost;
+      const loss = ideal - profit;
+      const maxDef = unit > 0 ? Math.max(0, 1 - v.df_cost / (unit * (1 - v.df_ret / 100))) * 100 : 0;
+      return {
+        rows: [
+          ["Продано после брака и возвратов", Math.round(sold) + " шт"],
+          ["Прибыль партии", (profit < 0 ? "−" : "") + money(Math.abs(profit)), profit < 0 ? "bad" : "ok"],
+          ["Прибыль без потерь", money(ideal)],
+          ["Потери на браке и возвратах", money(loss) + " (" + (ideal > 0 ? Math.round(loss / ideal * 100) : 0) + "%)", loss > ideal * 0.2 ? "bad" : "ok"],
+          ["Брак без убытка, до", maxDef.toFixed(1) + "%"]
+        ]
+      };
+    }
+  },
+
+  priceads: {
+    title: "Демо: цена против рекламы",
+    fields: [
+      {id:"pa_price", label:"Цена, ₽", val:2500},
+      {id:"pa_cost", label:"Себестоимость, ₽", val:1200},
+      {id:"pa_k", label:"Комиссия, %", val:15},
+      {id:"pa_log", label:"Логистика, ₽", val:150},
+      {id:"pa_ad", label:"Расход на рекламу, ₽", val:400},
+      {id:"pa_dp", label:"Подъём цены, %", val:10},
+      {id:"pa_ds", label:"Рост ставки, %", val:20}
+    ],
+    calc: (v) => {
+      const unit = p => p - p * v.pa_k / 100 - v.pa_log - v.pa_cost;
+      const now = unit(v.pa_price) - v.pa_ad;
+      const up = unit(v.pa_price * (1 + v.pa_dp / 100)) - v.pa_ad * (1 + v.pa_ds / 100);
+      const diff = up - now;
+      return {
+        rows: [
+          ["Прибыль сейчас", money(now), now < 0 ? "bad" : "ok"],
+          ["Цена и ставка выше", money(up), up < 0 ? "bad" : "ok"],
+          ["Разница", (diff >= 0 ? "+" : "−") + money(Math.abs(diff)), diff < 0 ? "bad" : "ok"],
+          ["Выгоднее", diff > 0 ? "поднять цену" : diff < 0 ? "поднять ставку" : "оставить как есть"]
+        ]
+      };
+    }
+  },
+
+  seo: {
+    title: "Демо: SEO-генератор",
+    fields: [
+      {id:"se_name", label:"Название товара", val:"Кроссовки беговые мужские", type:"text"},
+      {id:"se_key", label:"Ключевая фраза", val:"беговые кроссовки", type:"text"},
+      {id:"se_plat", label:"Площадка", val:"wb", type:"select", options:[{v:"wb",t:"Wildberries"},{v:"ozon",t:"Ozon"}]}
+    ],
+    calc: (v) => {
+      const name = String(v.se_name || "").trim();
+      const key = String(v.se_key || "").trim().toLowerCase();
+      const limit = v.se_plat === "ozon" ? 500 : 60;
+      const hasKey = !!key && name.toLowerCase().includes(key);
+      let title = hasKey || !key ? name : key + " " + name;
+      if (title.length > limit) title = title.slice(0, limit - 1) + "…";
+      const bullets = key ? [key + " — лёгкая амортизация", key + " — дышащий верх", key + " — размеры 42–45"] : ["введите ключевую фразу"];
+      const density = title && key ? title.toLowerCase().split(key).length - 1 : 0;
+      return {
+        rows: [
+          ["Заголовок", title || "—"],
+          ["Длина заголовка", title.length + " из " + limit, title.length > limit ? "bad" : "ok"],
+          ["Ключ в заголовке", hasKey ? "есть" : "добавлен", hasKey ? "ok" : "bad"],
+          ["Плотность ключа", density + " вхождений"],
+          ["Буллеты", bullets.length + " готовых"],
+          ["Первый буллет", bullets[0]]
+        ]
+      };
+    }
+  },
+
+  checklist: {
+    title: "Демо: чек-лист карточки",
+    fields: [
+      {id:"ch_title", label:"Заголовок", val:"Кроссовки беговые мужские 42-45", type:"text"},
+      {id:"ch_desc", label:"Описание", val:"Удобные кроссовки для бега. Размеры 42-45. Отправка в день заказа. Гарантия 1 год.", type:"textarea"}
+    ],
+    calc: (v) => {
+      const title = String(v.ch_title || "");
+      const desc = String(v.ch_desc || "");
+      const all = title + " " + desc;
+      const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(all);
+      const caps = /\s[А-Я]{2,}\s/.test(title);
+      const contacts = /(https?:\/\/|www\.|\+7\s|\@)/i.test(all);
+      const badWords = ["лучший", "гарантия", "№1", "топ", "скидка", "дешево", "срочно", "продавец"].filter(w => all.toLowerCase().includes(w));
+      let score = 100;
+      if (!title.trim()) score -= 30;
+      if (title.length > 60) score -= 20;
+      if (desc.trim().length < 120) score -= 15;
+      if (!/\d/.test(title)) score -= 10;
+      if (emoji) score -= 10;
+      if (caps) score -= 10;
+      if (contacts) score -= 15;
+      score = Math.max(0, score - badWords.length * 10);
+      return {
+        rows: [
+          ["Оценка готовности", score + "%", score >= 70 ? "ok" : "bad"],
+          ["Длина заголовка", title.length + " симв.", title.length > 60 ? "bad" : "ok"],
+          ["Длина описания", desc.length + " симв.", desc.length < 120 ? "bad" : "ok"],
+          ["Цифры в заголовке", /\d/.test(title) ? "есть" : "нет", /\d/.test(title) ? "ok" : "bad"],
+          ["Эмодзи и капс", emoji || caps ? "найдены" : "нет", emoji || caps ? "bad" : "ok"],
+          ["Ссылки и контакты", contacts ? "есть" : "нет", contacts ? "bad" : "ok"],
+          ["Спорные формулировки", badWords.length ? badWords.join(", ") : "нет", badWords.length ? "bad" : "ok"]
+        ]
+      };
+    }
+  },
+
+  labels: {
+    title: "Демо: генератор этикеток",
+    fields: [
+      {id:"lb_art", label:"Артикул", val:"TB-2024-014", type:"text"},
+      {id:"lb_w", label:"Ширина этикетки, мм", val:58},
+      {id:"lb_h", label:"Высота этикетки, мм", val:40},
+      {id:"lb_qty", label:"Этикеток нужно, шт", val:120}
+    ],
+    calc: (v) => {
+      const cols = Math.max(1, Math.floor(210 / v.lb_w));
+      const rows = Math.max(1, Math.floor(297 / v.lb_h));
+      const per = cols * rows;
+      const sheets = Math.ceil(v.lb_qty / per);
+      return {
+        rows: [
+          ["Формат листа", "A4 · " + cols + " × " + rows],
+          ["Этикеток на листе", per + " шт"],
+          ["Листов на печать", sheets + " шт", sheets > 20 ? "bad" : "ok"],
+          ["Размер этикетки", v.lb_w + "×" + v.lb_h + " мм"],
+          ["Артикул", String(v.lb_art || "—")],
+          ["Штрихкод", "CODE 128"]
+        ]
+      };
+    }
+  },
+
+  supply: {
+    title: "Демо: планировщик поставок",
+    fields: [
+      {id:"su_stock", label:"Остаток, шт", val:120},
+      {id:"su_rate", label:"Продажи в день, шт", val:8},
+      {id:"su_lead", label:"Срок поставки, дней", val:14},
+      {id:"su_safe", label:"Страховой запас, дней", val:7},
+      {id:"su_season", label:"Сезонный коэффициент, %", val:120}
+    ],
+    calc: (v) => {
+      const rate = v.su_rate * v.su_season / 100;
+      const cover = rate > 0 ? v.su_stock / rate : Infinity;
+      const point = Math.ceil(rate * (v.su_lead + v.su_safe));
+      const inDays = Math.floor(cover - v.su_lead - v.su_safe);
+      const status = cover < v.su_lead ? "срочно" : cover < v.su_lead * 2 ? "скоро" : "ок";
+      return {
+        rows: [
+          ["Продажи с учётом сезона", rate.toFixed(1) + " шт/день"],
+          ["Покрытие запаса", (isFinite(cover) ? cover.toFixed(0) + " дней" : "—"), status === "срочно" ? "bad" : "ok"],
+          ["Точка заказа", point + " шт"],
+          ["Заказать через", Math.max(0, inDays) + " дней"],
+          ["Рекомендуемый объём", Math.max(0, point - v.su_stock) + " шт"],
+          ["Статус", status, status === "срочно" ? "bad" : "ok"]
+        ]
+      };
+    }
+  },
+
+  csvprice: {
+    title: "Демо: обработчик прайса",
+    fields: [
+      {id:"cs_cost", label:"Закупочная цена, ₽", val:1200},
+      {id:"cs_mark", label:"Наценка, %", val:35},
+      {id:"cs_qty", label:"Позиций в прайсе, шт", val:120},
+      {id:"cs_comp", label:"Наценка конкурента, %", val:30}
+    ],
+    calc: (v) => {
+      const price = v.cs_cost * (1 + v.cs_mark / 100);
+      const comp = v.cs_cost * (1 + v.cs_comp / 100);
+      const unit = price - v.cs_cost - price * 0.15;
+      return {
+        rows: [
+          ["Цена после наценки", money(price)],
+          ["Цена конкурента", money(comp)],
+          ["Разрыв цен", (price - comp >= 0 ? "+" : "−") + money(Math.abs(price - comp))],
+          ["Прибыль с единицы", money(unit), unit < 0 ? "bad" : "ok"],
+          ["Сумма по позициям", money(price * v.cs_qty)],
+          ["Экономия времени", "~" + Math.max(1, Math.round(v.cs_qty / 12)) + " ч в месяц"]
+        ]
+      };
+    }
+  },
+
+  kanban: {
+    title: "Демо: трекер задач",
+    fields: [
+      {id:"kb_all", label:"Всего задач", val:24},
+      {id:"kb_done", label:"Выполнено", val:14},
+      {id:"kb_week", label:"Сроков на этой неделе", val:6},
+      {id:"kb_late", label:"Просрочено", val:3}
+    ],
+    calc: (v) => {
+      const inWork = Math.max(0, v.kb_all - v.kb_done);
+      const pct = v.kb_all > 0 ? Math.round(v.kb_done / v.kb_all * 100) : 0;
+      return {
+        rows: [
+          ["Выполнено", v.kb_done + " из " + v.kb_all + " (" + pct + "%)", pct >= 50 ? "ok" : "bad"],
+          ["В работе", inWork + " задач"],
+          ["Сроков на неделе", v.kb_week],
+          ["Просрочено", v.kb_late + " задач", v.kb_late > 0 ? "bad" : "ok"],
+          ["Темп до срока", "нужно " + (v.kb_week / 2).toFixed(1) + " задачи в день"],
+          ["Статус", v.kb_late > 0 ? "риск по срокам" : "в графике", v.kb_late > 0 ? "bad" : "ok"]
+        ]
+      };
+    }
+  },
+
+  launch: {
+    title: "Демо: чек-лист запуска",
+    fields: [
+      {id:"lc_done", label:"Этапов пройдено", val:6},
+      {id:"lc_all", label:"Этапов всего", val:12},
+      {id:"lc_days", label:"Дней до дедлайна", val:9}
+    ],
+    calc: (v) => {
+      const left = Math.max(0, v.lc_all - v.lc_done);
+      const pct = v.lc_all > 0 ? Math.round(v.lc_done / v.lc_all * 100) : 0;
+      const perDay = v.lc_days > 0 ? left / v.lc_days : 0;
+      return {
+        rows: [
+          ["Готовность", pct + "%", pct >= 50 ? "ok" : "bad"],
+          ["Осталось этапов", left],
+          ["Этапов в день", perDay.toFixed(1), perDay > 3 ? "bad" : "ok"],
+          ["Прогноз", perDay <= 1 ? "успеваете с запасом" : "срок под вопросом", perDay <= 1 ? "ok" : "bad"],
+          ["Следующий шаг", "фото карточек и первая поставка"]
+        ]
+      };
+    }
+  },
+
+  selfbuy: {
+    title: "Демо: калькулятор самовыкупа",
+    fields: [
+      {id:"sb_price", label:"Цена товара, ₽", val:2500},
+      {id:"sb_cost", label:"Затраты на закупку, ₽", val:1200},
+      {id:"sb_need", label:"Заказов нужно для роста", val:20},
+      {id:"sb_month", label:"Заказов в месяц", val:60}
+    ],
+    calc: (v) => {
+      const loss = v.sb_price - v.sb_cost;
+      const total = loss * v.sb_need;
+      const alt = v.sb_price * 0.05 * v.sb_need;
+      const perMonth = Math.min(v.sb_month, v.sb_need);
+      return {
+        rows: [
+          ["Убыток на одном выкупе", money(loss), loss <= 0 ? "bad" : "ok"],
+          ["Выкупов нужно", v.sb_need + " шт"],
+          ["Суммарно на выкуп", money(total)],
+          ["Альтернатива: скидка 5%", money(alt)],
+          ["Выгоднее", total > alt ? "скидка" : "выкуп", total > alt ? "ok" : "bad"],
+          ["Расход в месяц", money(loss * perMonth)]
+        ]
+      };
+    }
+  },
+
+  abcxyz: {
+    title: "Демо: ABC/XYZ-анализ",
+    fields: [
+      {id:"ax_total", label:"Позиций в ассортименте", val:200},
+      {id:"ax_a", label:"Группа A, % позиций", val:20},
+      {id:"ax_rev", label:"Группа A, % выручки", val:70},
+      {id:"ax_x", label:"Группа X, % позиций", val:50}
+    ],
+    calc: (v) => {
+      const aPos = Math.round(v.ax_total * v.ax_a / 100);
+      const xPos = Math.round(v.ax_total * v.ax_x / 100);
+      const risk = 100 - v.ax_rev;
+      return {
+        rows: [
+          ["Позиций группы A", aPos + " шт"],
+          ["Доля выручки A", v.ax_rev + "%", v.ax_rev >= 60 ? "ok" : "bad"],
+          ["Позиций группы X", xPos + " шт"],
+          ["Приоритет", "AX — держим в наличии"],
+          ["Риск потери выручки", risk + "% вне группы A", risk > 40 ? "bad" : "ok"],
+          ["Кандидаты на вывод", "группы C и Z"]
+        ]
+      };
+    }
+  },
+
+  docs: {
+    title: "Демо: генератор документов",
+    fields: [
+      {id:"dc_type", label:"Документ", val:"torg", type:"select", options:[{v:"torg",t:"ТОРГ-12"},{v:"upd",t:"УПД"},{v:"act",t:"Акт сверки"},{v:"schet",t:"Счёт"}]},
+      {id:"dc_name", label:"Контрагент", val:"ООО Ромашка", type:"text"},
+      {id:"dc_sum", label:"Сумма, ₽", val:45000},
+      {id:"dc_pos", label:"Позиций в документе", val:3}
+    ],
+    calc: (v) => {
+      const names = { torg: "ТОРГ-12", upd: "УПД", act: "Акт сверки", schet: "Счёт" };
+      const num = new Date().toLocaleDateString("ru-RU").replace(/\./g, "").slice(0, 6) + "-001";
+      return {
+        rows: [
+          ["Документ", names[v.dc_type] || "—"],
+          ["Номер", num],
+          ["Контрагент", String(v.dc_name || "—")],
+          ["Сумма", money(v.dc_sum)],
+          ["Позиций", v.dc_pos],
+          ["Печать", "A4 · 1 лист"]
+        ]
+      };
+    }
+  },
+
+  position: {
+    title: "Демо: позиция в поиске",
+    fields: [
+      {id:"po_show", label:"Показы в день", val:3000},
+      {id:"po_ctr", label:"CTR, %", val:2.5},
+      {id:"po_conv", label:"Конверсия, %", val:3},
+      {id:"po_check", label:"Средний чек, ₽", val:2200},
+      {id:"po_pos", label:"Текущая позиция", val:45}
+    ],
+    calc: (v) => {
+      const clicks = v.po_show * v.po_ctr / 100;
+      const orders = clicks * v.po_conv / 100;
+      const rev = orders * v.po_check;
+      const need = Math.ceil(v.po_pos * 0.5);
+      const add = Math.max(1, Math.round(orders * 0.2));
+      return {
+        rows: [
+          ["Кликов в день", Math.round(clicks)],
+          ["Заказов в день", orders.toFixed(1)],
+          ["Выручка в день", money(rev)],
+          ["Заказов для роста на 5 позиций", need],
+          ["Если добавить " + add + " заказа в день", "рост за ~" + Math.ceil(need / add) + " дней"]
+        ]
+      };
+    }
+  },
+
+  kpi: {
+    title: "Демо: пульс магазина",
+    fields: [
+      {id:"kp_rev", label:"Выручка за день, ₽", val:85000},
+      {id:"kp_prev", label:"Выручка за вчера, ₽", val:70000},
+      {id:"kp_ord", label:"Заказов, шт", val:42},
+      {id:"kp_ads", label:"Расход на рекламу, ₽", val:12000},
+      {id:"kp_ret", label:"Возвраты, %", val:6}
+    ],
+    calc: (v) => {
+      const check = v.kp_ord > 0 ? v.kp_rev / v.kp_ord : 0;
+      const acos = v.kp_rev > 0 ? v.kp_ads / v.kp_rev * 100 : 0;
+      const delta = v.kp_prev > 0 ? (v.kp_rev - v.kp_prev) / v.kp_prev * 100 : 0;
+      const alert = acos > 25 ? "ACOS выше нормы" : v.kp_ret > 10 ? "высокие возвраты" : delta < -10 ? "просадка выручки" : "в норме";
+      return {
+        rows: [
+          ["Выручка за день", money(v.kp_rev)],
+          ["К вчера", (delta >= 0 ? "+" : "−") + Math.abs(delta).toFixed(1) + "%", delta < 0 ? "bad" : "ok"],
+          ["Средний чек", money(check)],
+          ["ACOS", acos.toFixed(1) + "%", acos > 25 ? "bad" : "ok"],
+          ["Возвраты", v.kp_ret + "%", v.kp_ret > 10 ? "bad" : "ok"],
+          ["Алерт", alert, alert === "в норме" ? "ok" : "bad"]
+        ]
+      };
+    }
+  },
+
+  setup: {
+    title: "Демо: стоимость настройки и запуска",
+    fields: [
+      {id:"st_kind", label:"Что настраиваем", val:"bot", type:"select", options:[{v:"html",t:"HTML-инструмент"},{v:"widget",t:"Виджет"},{v:"bot",t:"Telegram-бот"},{v:"mini",t:"Mini App"}]},
+      {id:"st_hours", label:"Часов на настройку", val:2},
+      {id:"st_data", label:"Позиций для переноса", val:50},
+      {id:"st_fast", label:"Срочность", val:"norm", type:"select", options:[{v:"norm",t:"Обычный срок"},{v:"fast",t:"Срочно, +30%"}]}
+    ],
+    calc: (v) => {
+      const base = v.st_hours * 1500;
+      const data = v.st_data > 100 ? 1000 : v.st_data > 20 ? 500 : 0;
+      const total = (v.st_fast === "fast" ? Math.round(base * 1.3 / 100) * 100 : base) + data;
+      return {
+        rows: [
+          ["Настройка и запуск", money(base)],
+          ["Перенос данных", money(data)],
+          ["Срочность", v.st_fast === "fast" ? "+30%" : "нет"],
+          ["Итого", money(total), total > 5000 ? "bad" : "ok"],
+          ["Срок", v.st_fast === "fast" ? "1–2 дня" : "3–5 дней"]
+        ]
+      };
+    }
+  },
+
+  custom: {
+    title: "Демо: смета доработки",
+    fields: [
+      {id:"cu_hours", label:"Объём правок, часов", val:2},
+      {id:"cu_rate", label:"Ставка за час, ₽", val:1500},
+      {id:"cu_every", label:"Часов в неделю на связь", val:1},
+      {id:"cu_weeks", label:"Срок доработки, недель", val:2}
+    ],
+    calc: (v) => {
+      const work = v.cu_hours * v.cu_rate;
+      const care = v.cu_every * v.cu_weeks * v.cu_rate;
+      const total = work + care;
+      const scratch = v.cu_hours * 1500 + 12000;
+      return {
+        rows: [
+          ["Ставка в смете", money(v.cu_rate) + " / час"],
+          ["Доработка", money(work)],
+          ["Связь на срок работ", money(care)],
+          ["Итого по смете", money(total), total > 8000 ? "bad" : "ok"],
+          ["Новый инструмент под задачу", money(scratch)],
+          ["Выгоднее", total < scratch ? "доработать" : "делать с нуля", total < scratch ? "ok" : "bad"],
+          ["Срок", v.cu_weeks + " нед."]
+        ]
+      };
+    }
+  },
+
+  train: {
+    title: "Демо: стоимость обучения",
+    fields: [
+      {id:"tr_people", label:"Участников, чел", val:2},
+      {id:"tr_hours", label:"Часов на сессию", val:2},
+      {id:"tr_format", label:"Формат", val:"call", type:"select", options:[{v:"call",t:"Видеозвонок с разработчиком"},{v:"video",t:"Видеоуроки и инструкция"},{v:"both",t:"Видеоуроки и звонок"}]},
+      {id:"tr_practice", label:"Разбор ваших товаров", val:"yes", type:"select", options:[{v:"yes",t:"Да, входит"},{v:"no",t:"Нет"}]}
+    ],
+    calc: (v) => {
+      const base = v.tr_hours * 1250;
+      const video = v.tr_format === "video" ? 1000 : v.tr_format === "both" ? 1000 : 0;
+      const practice = v.tr_practice === "yes" ? 800 : 0;
+      const total = base + video + practice;
+      return {
+        rows: [
+          ["Инструктаж", money(base)],
+          ["Видеоуроки и инструкция", money(video)],
+          ["Разбор ваших товаров", money(practice)],
+          ["Итого", money(total)],
+          ["На участника", money(Math.round(total / Math.max(1, v.tr_people)))],
+          ["Останется у вас", "записи и инструкция"]
+        ]
+      };
+    }
+  },
+
+  support: {
+    title: "Демо: сопровождение",
+    fields: [
+      {id:"sp_days", label:"Дней сопровождения", val:30},
+      {id:"sp_hours", label:"Часов в неделю на связь", val:1},
+      {id:"sp_priority", label:"Приоритет ответа", val:"norm", type:"select", options:[{v:"norm",t:"Обычный — в течение дня"},{v:"fast",t:"Приоритетный — в течение часа"}]}
+    ],
+    calc: (v) => {
+      const hours = v.sp_hours * (v.sp_days / 7);
+      const base = hours * 900;
+      const total = v.sp_priority === "fast" ? Math.round(base * 1.6 / 100) * 100 : base;
+      return {
+        rows: [
+          ["Часов на связь", hours.toFixed(1)],
+          ["Обычный тариф", money(base)],
+          ["Приоритетный ответ", money(total)],
+          ["Стоимость дня", money(Math.round(total / Math.max(1, v.sp_days)))],
+          ["Входит", "мелкие правки и консультации"]
+        ]
+      };
+    }
+  },
+
+  integr: {
+    title: "Демо: смета интеграции",
+    fields: [
+      {id:"in_src", label:"Источников данных", val:2},
+      {id:"in_fmt", label:"Формат обмена", val:"csv", type:"select", options:[{v:"csv",t:"Excel / CSV"},{v:"api",t:"API"},{v:"both",t:"API и файлы"}]},
+      {id:"in_fields", label:"Полей в маппинге", val:12},
+      {id:"in_sync", label:"Автосинхронизация", val:"no", type:"select", options:[{v:"no",t:"Ручной экспорт"},{v:"yes",t:"Автоматически по расписанию"}]}
+    ],
+    calc: (v) => {
+      const base = 3000 + (v.in_src - 1) * 1500 + Math.max(0, v.in_fields - 10) * 150;
+      const total = v.in_sync === "yes" ? Math.round(base * 1.5 / 100) * 100 : base;
+      return {
+        rows: [
+          ["Источников данных", v.in_src],
+          ["Полей в маппинге", v.in_fields],
+          ["Базовая интеграция", money(base)],
+          ["Автосинхронизация", money(total - base)],
+          ["Итого", money(total)],
+          ["Срок", Math.max(3, v.in_src * 4) + " дн."]
+        ]
+      };
+    }
+  },
+
+  bespoke: {
+    title: "Демо: смета индивидуальной разработки",
+    fields: [
+      {id:"bs_scope", label:"Объём", val:"mid", type:"select", options:[{v:"small",t:"Небольшой — один экран"},{v:"mid",t:"Средний — несколько экранов"},{v:"big",t:"Большой — с интеграциями"}]},
+      {id:"bs_weeks", label:"Недель на работу", val:3},
+      {id:"bs_int", label:"Внешних интеграций", val:1},
+      {id:"bs_team", label:"Поддержка после запуска, дн.", val:14}
+    ],
+    calc: (v) => {
+      const base = { small: 8000, mid: 14000, big: 24000 }[v.bs_scope] || 14000;
+      const total = base + v.bs_int * 2000 + v.bs_weeks * 300;
+      return {
+        rows: [
+          ["Разработка", money(base)],
+          ["Интеграции", money(v.bs_int * 2000)],
+          ["Дополнительно за срок", money(v.bs_weeks * 300)],
+          ["Итого", money(total)],
+          ["Поддержка после запуска", v.bs_team + " дней"],
+          ["Этапы", "ТЗ → прототип → разработка → приёмка"]
+        ]
+      };
+    }
+  }
+};
+
+/* ============================================================
+ * ХЕЛПЕРЫ
+ * ============================================================ */
+const catById = id => CATS.find(c => c.id === id);
+const toolById = id => TOOLS.find(t => t.id === id);
+const toolsOf = cat => TOOLS.filter(t => t.cat === cat);
+const innOk = s => /^\d{10}$|^\d{12}$/.test(s);
+const platById = id => PLATFORMS[id] || PLATFORMS.html;
+const cardPlat = t => t.svc ? "html" : (activePlat[t.id] || "html");
+const platLabel = (t, p) => t.svc ? "Услуга" : PLATFORMS[p].label;
+const esc = s => String(s == null ? "" : s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/* ---------- Общий движок демо-калькуляторов ---------- */
+function demoFieldHtml(f, prefix) {
+  const id = (prefix || "") + f.id;
+  let inp;
+  if (f.type === "textarea") inp = '<textarea id="' + id + '" rows="3" style="resize:vertical">' + esc(f.val || "") + '</textarea>';
+  else if (f.type === "select") inp = '<select id="' + id + '">' + (f.options || []).map(o =>
+    '<option value="' + esc(o.v) + '"' + (String(f.val) === String(o.v) ? ' selected' : "") + '>' + esc(o.t) + '</option>').join("") + '</select>';
+  else if (f.type === "text") inp = '<input type="text" id="' + id + '" value="' + esc(f.val || "") + '">';
+  else inp = '<input type="text" inputmode="decimal" id="' + id + '" value="' + esc(f.val) + '">';
+  const full = f.type === "textarea";
+  return '<div style="grid-column:' + (full ? "1/-1" : "auto") + '"><label for="' + id + '">' + esc(f.label) + '</label>' + inp + '</div>';
+}
+
+function readDemoVals(demo, root, prefix) {
+  const vals = {};
+  let ok = true;
+  demo.fields.forEach(f => {
+    const el = root.querySelector("#" + (prefix || "") + f.id);
+    if (!el) { ok = false; return; }
+    if (f.type === "textarea" || f.type === "text" || f.type === "select") {
+      vals[f.id] = el.value;
+    } else {
+      const n = parseFloat(String(el.value).replace(",", "."));
+      if (!isFinite(n)) { ok = false; el.style.borderColor = "var(--bad)"; }
+      else { el.style.borderColor = ""; vals[f.id] = n; }
+    }
+  });
+  return { ok, vals };
+}
+
+function demoRowsHtml(r) {
+  return r.rows.map(row => {
+    const k = row[0], val = row[1];
+    const isBad = row.length > 2 ? row[2] === "bad" : !!(r.bad && /Маржа|Прибыль|Убыток/.test(k));
+    return '<div class="drow"><span>' + esc(k) + '</span><span><b' + (isBad ? ' class="bad"' : "") + '>' + esc(val) + '</b></span></div>';
+  }).join("");
+}
+
+function priceOf(t, ver, plat) {
+  const base = ver === "pro" ? t.p : t.b;
+  const m = platById(plat).mult;
+  return Math.round(base * m / 50) * 50;
+}
+const itemKey = (toolId, plat) => toolId + ":" + plat;
+const splitKey = k => { const [t, p] = k.split(":"); return { tool: t, plat: p }; };
+
+/* ============================================================
+ * СОСТОЯНИЕ
+ * ============================================================ */
+let state = {
+  cat: "log",
+  sel: {},
+  quiz: {},
+  done: {},
+  f: { q: "", v: "all", p: "all", s: "catalog" },
+  terms: { days: 7, rev: "2", sup: "14", del: "files", chan: "telegram", contact: "", comment: "" },
+  ex: { name: "Алексей", inn: "", phone: "", bank: "", card: "", email: "" },
+  cu: { name: "", inn: "", contact: "" },
+  payMethod: "sbp",
+  contractNo: "",
+  agreed: false,
+  live: {}
+};
+
+let lastOrder = null;
+let prevTotal = -1;
+let undoSnap = null;
+let toastTimer = null;
+let ckStep = 0;
+const activePlat = {};
+
+/* ============================================================
+ * СОХРАНЕНИЕ
+ * ============================================================ */
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+}
+
+function restore() {
+  try {
+    const orderRaw = localStorage.getItem(ORDERKEY);
+    if (orderRaw) {
+      const o = JSON.parse(orderRaw);
+      if (o && typeof o === "object") lastOrder = o;
+    }
+  } catch (e) { console.warn("restore order:", e); }
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (!s || typeof s !== "object") return;
+    if (catById(s.cat)) state.cat = s.cat;
+    if (s.sel && typeof s.sel === "object") {
+      for (const k in s.sel) {
+        const { tool, plat } = splitKey(k);
+        if (toolById(tool) && PLATFORMS[plat] && (s.sel[k] === "basic" || s.sel[k] === "pro")) state.sel[k] = s.sel[k];
+      }
+    }
+    if (s.quiz && typeof s.quiz === "object") {
+      for (const c in s.quiz) {
+        const a = s.quiz[c];
+        if (catById(c) && Array.isArray(a) && a.length === 2 && a.every(x => x === null || (Number.isInteger(x) && x >= 0 && x < 5))) state.quiz[c] = a;
+      }
+    }
+    if (s.done && typeof s.done === "object") {
+      for (const c in s.done) if (catById(c) && s.done[c] === true) state.done[c] = true;
+    }
+    if (s.live && typeof s.live === "object") {
+      for (const c in s.live) {
+        const t = toolById(s.live[c]);
+        if (catById(c) && t && t.cat === c) state.live[c] = t.id;
+      }
+    }
+    if (s.f && typeof s.f === "object") {
+      state.f = {
+        q: String(s.f.q || ""),
+        v: ["all","selected","basic","pro","none"].includes(s.f.v) ? s.f.v : "all",
+        p: ["all","html","widget","bot","mini"].includes(s.f.p) ? s.f.p : "all",
+        s: ["catalog","priceAsc","priceDesc","name"].includes(s.f.s) ? s.f.s : "catalog"
+      };
+    }
+    if (s.terms) state.terms = Object.assign(state.terms, s.terms);
+    if (s.ex) state.ex = Object.assign(state.ex, s.ex);
+    if (s.cu) state.cu = Object.assign(state.cu, s.cu);
+    if (["sbp","card","invoice"].includes(s.payMethod)) state.payMethod = s.payMethod;
+    if (typeof s.contractNo === "string") state.contractNo = s.contractNo;
+    if (typeof s.agreed === "boolean") state.agreed = s.agreed;
+  } catch (e) { console.warn("restore:", e); }
+}
+
+/* ============================================================
+ * ВЫЧИСЛЕНИЯ
+ * ============================================================ */
+function eachItem(fn) {
+  Object.keys(state.sel).forEach(k => {
+    const { tool, plat } = splitKey(k);
+    const t = toolById(tool);
+    if (t) fn(k, t, plat, state.sel[k]);
+  });
+}
+const total = () => { let s = 0; eachItem((k,t,p,v) => s += priceOf(t,v,p)); return s; };
+const count = () => Object.keys(state.sel).length;
+const prepay = () => Math.round(total() / 2);
+const rest = () => total() - prepay();
+
+function catSum(cat) { let s = 0; eachItem((k,t,p,v) => { if (t.cat === cat) s += priceOf(t,v,p); }); return s; }
+function catCount(cat) { let n = 0; eachItem((k,t) => { if (t.cat === cat) n++; }); return n; }
+function catPlatCount(cat) {
+  const p = { html: 0, widget: 0, bot: 0, mini: 0 };
+  eachItem((k,t,plat) => { if (t.cat === cat && !t.svc) p[plat]++; });
+  return p;
+}
+
+function recommend(cat) {
+  const a = state.quiz[cat] || [null, null];
+  if (a[0] === null || a[1] === null) return null;
+  const c = catById(cat);
+  const o1 = c.q1.o[a[0]];
+  const o2 = DEPTH.o[a[1]];
+  if (!o1 || !o2) return null;
+  const set = new Set(o1.tools || []);
+  if (o2.all) toolsOf(cat).forEach(t => set.add(t.id));
+  if (!set.size) return null;
+  const ver = (o1.pro || o2.pro) ? "pro" : "basic";
+  const tools = TOOLS.filter(t => set.has(t.id)).map(t => t.id);
+  let sum = 0;
+  tools.forEach(id => sum += priceOf(toolById(id), ver, "html"));
+  return { tools, ver, sum, plat: "html" };
+}
+
+/* ============================================================
+ * СОЦСЕТИ
+ * ============================================================ */
+function renderSocials() {
+  const box = $("socials");
+  box.textContent = "";
+  const map = [
+    { k: "telegram", i: "tg",    label: "Telegram" },
+    { k: "vk",       i: "vk",    label: "ВКонтакте" },
+    { k: "github",   i: "gh",    label: "GitHub" },
+    { k: "site",     i: "globe", label: "Сайт" }
+  ];
+  map.forEach(m => {
+    const url = (SOCIALS[m.k] || "").trim();
+    if (!url) return;
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    a.title = m.label; a.setAttribute("aria-label", m.label);
+    a.innerHTML = '<svg class="ic"><use href="#i-' + m.i + '"/></svg>';
+    box.appendChild(a);
+  });
+}
+
+/* ============================================================
+ * ВКЛАДКИ
+ * ============================================================ */
+function buildTabs() {
+  const box = $("tabs");
+  box.textContent = "";
+  CATS.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "tab";
+    b.setAttribute("role", "tab");
+    b.id = "tab-" + c.id;
+    b.style.setProperty("--tc", c.c);
+    b.innerHTML = '<svg class="ic"><use href="#i-' + c.i + '"/></svg><span>' + c.s + '</span><span class="badge" hidden></span><svg class="ic done" hidden><use href="#i-check"/></svg>';
+    b.addEventListener("click", () => switchCat(c.id));
+    b.addEventListener("keydown", e => {
+      const i = CATS.indexOf(c);
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        const n = CATS[(i + (e.key === "ArrowRight" ? 1 : CATS.length - 1)) % CATS.length];
+        switchCat(n.id); $("tab-" + n.id).focus();
+      }
+    });
+    box.appendChild(b);
+  });
+}
+
+function updateTabs() {
+  CATS.forEach(c => {
+    const b = $("tab-" + c.id);
+    if (!b) return;
+    const n = catCount(c.id);
+    b.setAttribute("aria-selected", state.cat === c.id ? "true" : "false");
+    const g = b.querySelector(".badge");
+    g.hidden = !n;
+    g.textContent = n + " · " + nf.format(catSum(c.id)) + " ₽";
+    b.querySelector(".done").hidden = !state.done[c.id];
+  });
+}
+
+function switchCat(id) {
+  state.cat = id; save(); renderCategory(); updateTabs();
+  $("tab-" + id).scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+}
+
+/* ============================================================
+ * КАТЕГОРИЯ
+ * ============================================================ */
+function renderCategory() {
+  const c = catById(state.cat);
+  ["panel","catHead","catIcon","quiz"].forEach(id => $(id).style.setProperty("--c", c.c));
+  $("catUse").setAttribute("href", "#i-" + c.i);
+  $("catName").textContent = c.n;
+  $("catDesc").textContent = c.d;
+  renderCatChips();
+  renderPainMap();
+  renderQuiz();
+  $("fSearch").value = state.f.q;
+  $("fPlat").value = state.f.p;
+  $("fVer").value = state.f.v;
+  $("fSort").value = state.f.s;
+  renderTools();
+}
+
+function renderCatChips() {
+  const p = catPlatCount(state.cat);
+  $("catSum").textContent = "В заказе: " + catCount(state.cat) + " на " + money(catSum(state.cat));
+  $("catPlat").textContent = "HTML " + p.html + " · Видж " + p.widget + " · Бот " + p.bot + " · Mini " + p.mini;
+  $("catDone").hidden = !state.done[state.cat];
+}
+
+function renderPainMap() {
+  const c = catById(state.cat);
+  const box = $("painMap");
+  box.textContent = "";
+  (c.pains || []).forEach(pain => {
+    const card = document.createElement("div");
+    card.className = "paincard";
+    card.innerHTML = '<div class="pt">Боль</div><div class="pd">' + pain.p + '</div>';
+    const bts = document.createElement("div");
+    bts.className = "pb";
+    pain.tools.forEach(id => {
+      const t = toolById(id);
+      const b = document.createElement("button");
+      b.textContent = "→ " + t.n;
+      b.className = "ghost small";
+      b.addEventListener("click", () => {
+        fillDetail(id);
+        $("detailDlg").showModal();
+      });
+      bts.appendChild(b);
+    });
+    card.appendChild(bts);
+    box.appendChild(card);
+  });
+}
+
+const answers = c => state.quiz[c] || [null, null];
+
+function renderQuiz() {
+  const c = catById(state.cat);
+  const a = answers(c.id);
+  $("qProg").textContent = a.filter(x => x !== null).length + " из 2";
+  $("q1Title").textContent = c.q1.q;
+  $("q2Title").textContent = DEPTH.q;
+
+  const fill = (box, opts, qi) => {
+    box.textContent = "";
+    opts.forEach((o, k) => {
+      const b = document.createElement("button");
+      b.className = "qopt";
+      b.textContent = o.t;
+      b.setAttribute("aria-pressed", a[qi] === k ? "true" : "false");
+      b.addEventListener("click", () => {
+        const arr = answers(c.id).slice();
+        arr[qi] = k;
+        state.quiz[c.id] = arr;
+        save(); renderQuiz();
+      });
+      box.appendChild(b);
+    });
+  };
+
+  fill($("q1Opts"), c.q1.o, 0);
+  fill($("q2Opts"), DEPTH.o, 1);
+
+  const rec = recommend(c.id);
+  $("addRec").disabled = !rec;
+  $("recBox").hidden = !rec;
+  if (rec) {
+    const l = $("recList");
+    l.textContent = "";
+    rec.tools.forEach(id => {
+      const li = document.createElement("li");
+      const rt = toolById(id);
+      li.textContent = rt.n + (rec.ver === "pro" ? (rt.svc ? " — расширенный" : " Pro") : "") + " · " + (rt.svc ? "услуга" : "HTML");
+      l.appendChild(li);
+    });
+    const anySvc = rec.tools.some(id => toolById(id).svc);
+    $("recSum").textContent = (anySvc ? "Услуги" : "Версия: " + (rec.ver === "pro" ? "Pro" : "базовая")) + (anySvc ? (rec.ver === "pro" ? ", расширенные" : ", стандартные") : ", HTML") + ", сумма " + money(rec.sum);
+  }
+  renderLiveDemo();
+}
+
+/* ============================================================
+ * ЖИВОЕ ДЕМО В ФИНАЛЕ КВИЗА
+ * ============================================================ */
+function liveToolIds(catId) {
+  const rec = recommend(catId);
+  const recIds = rec ? rec.tools.filter(id => DEMOS[toolById(id).demo]) : [];
+  const rest = toolsOf(catId).filter(t => DEMOS[t.demo] && recIds.indexOf(t.id) < 0).map(t => t.id);
+  return recIds.concat(rest);
+}
+
+function renderLiveDemo() {
+  const box = $("liveDemo");
+  const catId = state.cat;
+  const ids = liveToolIds(catId);
+  const rec = recommend(catId);
+  if (!rec || !ids.length) { box.hidden = true; return; }
+  if (!state.live) state.live = {};
+  const saved = state.live[catId];
+  const current = ids.indexOf(saved) >= 0 ? saved : ids[0];
+  state.live[catId] = current;
+  box.hidden = false;
+  const pick = $("livePick");
+  pick.textContent = "";
+  ids.forEach(id => {
+    const t = toolById(id);
+    const o = document.createElement("option");
+    o.value = id;
+    o.textContent = t.n + (rec.tools.indexOf(id) >= 0 ? " — в подборе" : "");
+    pick.appendChild(o);
+  });
+  pick.value = current;
+  drawLiveDemo(current);
+}
+
+function drawLiveDemo(toolId) {
+  const t = toolById(toolId);
+  const d = t && DEMOS[t.demo];
+  const fb = $("liveFields");
+  fb.textContent = "";
+  if (!d) { $("liveRes").innerHTML = '<span class="bad">Демо готовится</span>'; return; }
+  const vals = {};
+  d.fields.forEach(f => {
+    const id = "lv-" + f.id;
+    const wrap = document.createElement("div");
+    if (f.type === "textarea") wrap.style.gridColumn = "1/-1";
+    const lab = document.createElement("label");
+    lab.setAttribute("for", id);
+    lab.textContent = f.label;
+    let inp;
+    if (f.type === "textarea") { inp = document.createElement("textarea"); inp.value = f.val || ""; }
+    else if (f.type === "select") {
+      inp = document.createElement("select");
+      (f.options || []).forEach(o => {
+        const op = document.createElement("option");
+        op.value = o.v; op.textContent = o.t;
+        inp.appendChild(op);
+      });
+      inp.value = f.val;
+    } else {
+      inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = f.val == null ? "" : f.val;
+    }
+    inp.id = id;
+    const upd = () => {
+      if (f.type === "textarea" || f.type === "text" || f.type === "select") {
+        vals[f.id] = inp.value;
+      } else {
+        const n = parseFloat(String(inp.value).replace(",", "."));
+        if (!isFinite(n)) { inp.style.borderColor = "var(--bad)"; return; }
+        inp.style.borderColor = "";
+        vals[f.id] = n;
+      }
+      calcLiveDemo(d, vals);
+    };
+    inp.addEventListener("input", upd);
+    inp.addEventListener("change", upd);
+    wrap.appendChild(lab);
+    wrap.appendChild(inp);
+    fb.appendChild(wrap);
+    if (f.type === "textarea" || f.type === "text" || f.type === "select") vals[f.id] = f.val == null ? "" : f.val;
+    else vals[f.id] = Number(f.val);
+  });
+  $("liveAdd").textContent = "Добавить в заказ · " + money(priceOf(t, liveVersion(toolId), "html"));
+  $("liveAdd").dataset.id = toolId;
+  calcLiveDemo(d, vals);
+}
+
+/* Версия, которая попадёт в заказ: Pro, если квиз рекомендовал Pro для этого инструмента */
+function liveVersion(toolId) {
+  const rec = recommend(state.cat);
+  return (rec && rec.tools.indexOf(toolId) >= 0 && rec.ver === "pro") ? "pro" : "basic";
+}
+
+function calcLiveDemo(d, vals) {
+  const res = $("liveRes");
+  try {
+    res.innerHTML = demoRowsHtml(d.calc(vals));
+  } catch (e) {
+    res.innerHTML = '<span class="bad">Ошибка расчёта</span>';
+  }
+}
+
+/* ============================================================
+ * ФИЛЬТРЫ
+ * ============================================================ */
+function filteredTools() {
+  const q = state.f.q.trim().toLowerCase();
+  let list = toolsOf(state.cat);
+  if (q) list = list.filter(t => (t.n + t.pain + t.fb + t.fp).toLowerCase().includes(q));
+  const anySel = t => PLAT_LIST.some(p => state.sel[itemKey(t.id, p)]);
+  if (state.f.v === "selected") list = list.filter(t => anySel(t));
+  if (state.f.v === "none") list = list.filter(t => !anySel(t));
+  if (state.f.v === "basic") list = list.filter(t => PLAT_LIST.some(p => state.sel[itemKey(t.id, p)] === "basic"));
+  if (state.f.v === "pro") list = list.filter(t => PLAT_LIST.some(p => state.sel[itemKey(t.id, p)] === "pro"));
+  if (state.f.p !== "all") list = list.filter(t => state.sel[itemKey(t.id, state.f.p)] || !anySel(t));
+  const minPrice = t => Math.min(...PLAT_LIST.map(p => priceOf(t, "basic", p)));
+  if (state.f.s === "priceAsc") list = list.slice().sort((a, b) => minPrice(a) - minPrice(b));
+  if (state.f.s === "priceDesc") list = list.slice().sort((a, b) => minPrice(b) - minPrice(a));
+  if (state.f.s === "name") list = list.slice().sort((a, b) => a.n.localeCompare(b.n, "ru"));
+  return list;
+}
+
+/* ============================================================
+ * КАРТОЧКА + ДЕМО
+ * ============================================================ */
+function toolCardHtml(t, c) {
+  const plat = cardPlat(t);
+  const P = PLATFORMS[plat];
+  const key = itemKey(t.id, plat);
+  const ver = state.sel[key] || "none";
+  const anyInOrder = PLAT_LIST.some(p => state.sel[itemKey(t.id, p)]);
+  const vBasic = t.svc ? "Стандарт" : "Базовый";
+  const vPro = t.svc ? "Расширенный" : "Pro";
+
+  const platsHtml = t.svc ? "" : PLAT_LIST.map(p => {
+    const pl = PLATFORMS[p];
+    const on = p === plat ? ' aria-pressed="true"' : ' aria-pressed="false"';
+    const dot = state.sel[itemKey(t.id, p)] ? '<span class="dot" data-plat="' + p + '"></span>' : '';
+    return '<button type="button" data-plat="' + p + '" data-id="' + t.id + '"' + on + '>' + pl.short + dot + '</button>';
+  }).join("");
+
+  const bPrice = priceOf(t, "basic", plat);
+  const pPrice = priceOf(t, "pro", plat);
+
+  let demoHtml = "";
+  if (t.demo && DEMOS[t.demo] && (plat === "html" || plat === "widget")) {
+    const d = DEMOS[t.demo];
+    const fields = d.fields.map(f => demoFieldHtml(f)).join("");
+    demoHtml = '<div class="demo" data-demo="' + t.demo + '">' +
+      '<p class="dt">' + d.title + '<button type="button" data-close-demo="' + t.id + '">скрыть</button></p>' +
+      '<div class="dgrid">' + fields + '</div>' +
+      '<button type="button" class="ghost small" data-calc-demo="' + t.demo + '">Рассчитать</button>' +
+      '<div class="dres" id="dres-' + t.id + '"></div>' +
+    '</div>';
+  } else if (t.demo && DEMOS[t.demo]) {
+    demoHtml = '<div class="demo"><p class="dt">Демо доступно в HTML- и виджет-версии</p></div>';
+  }
+
+  return '<div class="th"><button class="tname" data-detail="' + t.id + '">' + t.n + '</button>' +
+    '<span class="tprice">' + (ver !== "none" ? money(ver === "pro" ? pPrice : bPrice) : "от " + money(bPrice)) + '</span></div>' +
+    '<p class="tpain">' + t.pain + '</p>' +
+    (platsHtml ? '<div class="platbar" role="group" aria-label="Платформа">' + platsHtml + '</div>' : '') +
+    '<div class="seg" role="radiogroup" aria-label="Версия: ' + t.n + '">' +
+      '<label><input type="radio" name="v-' + t.id + '-' + plat + '" value="none"' + (ver === "none" ? " checked" : "") + '><span>Не нужен<small>&nbsp;</small></span></label>' +
+      '<label><input type="radio" name="v-' + t.id + '-' + plat + '" value="basic"' + (ver === "basic" ? " checked" : "") + '><span>' + vBasic + '<small>' + nf.format(bPrice) + ' ₽</small></span></label>' +
+      '<label><input type="radio" name="v-' + t.id + '-' + plat + '" value="pro"' + (ver === "pro" ? " checked" : "") + '><span>' + vPro + '<small>' + nf.format(pPrice) + ' ₽</small></span></label>' +
+    '</div>' +
+    demoHtml +
+    '<ul class="feat" style="margin-top:10px">' +
+      (t.svc
+        ? '<li class="b"><b>Стандарт:</b> ' + t.fb + '.</li><li class="p"><b>Расширенный:</b> ' + t.fp + '.</li>'
+        : '<li class="b"><b>' + P.label + ':</b> ' + t.fb + '. ' + P.extra + '.</li><li class="p"><b>Pro:</b> ' + t.fp + '.</li>') +
+    '</ul>' +
+    (anyInOrder ? '<p class="note" style="margin-top:8px">В заказе: ' +
+      PLAT_LIST.filter(p => state.sel[itemKey(t.id, p)]).map(p => (t.svc ? "" : PLATFORMS[p].short + " ") + (state.sel[itemKey(t.id, p)] === "pro" ? (t.svc ? "расширенный" : "Pro") : (t.svc ? "стандарт" : "баз"))).join(" · ") + '</p>' : '');
+}
+
+function renderTools() {
+  const c = catById(state.cat);
+  const list = filteredTools();
+  const box = $("tools");
+  box.textContent = "";
+  $("empty").hidden = list.length > 0;
+  list.forEach((t, i) => {
+    const el = document.createElement("article");
+    el.className = "tool";
+    el.dataset.id = t.id;
+    el.dataset.ver = state.sel[itemKey(t.id, cardPlat(t))] || "none";
+    el.style.setProperty("--c", c.c);
+    el.style.animationDelay = (i * 30) + "ms";
+    el.innerHTML = toolCardHtml(t, c);
+    if (PLAT_LIST.some(p => state.sel[itemKey(t.id, p)])) el.classList.add("active");
+    box.appendChild(el);
+  });
+}
+
+function updateCard(id) {
+  const el = document.querySelector('.tool[data-id="' + id + '"]');
+  if (!el) return;
+  const t = toolById(id);
+  const c = catById(t.cat);
+  el.innerHTML = toolCardHtml(t, c);
+  el.dataset.ver = state.sel[itemKey(id, cardPlat(t))] || "none";
+  el.classList.toggle("active", PLAT_LIST.some(p => state.sel[itemKey(id, p)]));
+}
+
+/* ============================================================
+ * УСТАНОВКА ЗНАЧЕНИЙ
+ * ============================================================ */
+function setVersion(toolId, plat, ver, silent) {
+  const t = toolById(toolId);
+  const key = itemKey(toolId, plat);
+  const current = state.sel[key];
+  if (current === "pro" && ver === "basic") {
+    if (!silent) showToast(t.n + ": Pro не downgrade-ится. Сначала уберите, потом ставьте basic.");
+    return;
+  }
+  if (ver === "none") delete state.sel[key];
+  else state.sel[key] = ver;
+  save();
+  if (state.f.v !== "all" || state.f.p !== "all") renderTools(); else updateCard(toolId);
+  renderSummary(); updateTabs(); renderCatChips();
+  if ($("detailDlg").open && $("detailDlg").dataset.id === toolId) fillDetail(toolId);
+  if ($("orderDlg").open) renderOrderList();
+  if (!silent) {
+    const lbl = t.svc ? "услуга" : PLATFORMS[plat].short;
+    showToast(state.sel[key]
+      ? t.n + " (" + lbl + ") в заказе. Итого " + money(total())
+      : t.n + " (" + lbl + ") убран из заказа");
+  }
+}
+
+function setActivePlat(toolId, plat) {
+  activePlat[toolId] = plat;
+  updateCard(toolId);
+}
+
+/* ============================================================
+ * СВОДКА
+ * ============================================================ */
+function bump(el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+
+function renderSummary() {
+  const t = total();
+  const n = count();
+  ["headTotal","sumTotal","mobTotal","orderTotal","ckTotal"].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = money(t);
+    if (t !== prevTotal) bump(el);
+  });
+  $("sumCount").textContent = "Позиций: " + n;
+  $("mobCount").textContent = "Позиций: " + n;
+  $("sumPrepay").textContent = money(prepay());
+  $("sumRest").textContent = "Остаток после приёмки: " + money(rest());
+  $("ckPrepay").textContent = money(prepay());
+  $("ckRest").textContent = money(rest());
+  ["checkoutBtn","checkoutBtnMob","checkoutBtn2"].forEach(id => { const el = $(id); if (el) el.disabled = n === 0; });
+  const chip = $("orderChip");
+  if (lastOrder) {
+    chip.hidden = false;
+    chip.textContent = "Заказ " + lastOrder.no + " от " + lastOrder.date + ", предоплата " + money(lastOrder.prepay) + ", ожидает подтверждения";
+  } else chip.hidden = true;
+  const bd = $("breakdown");
+  bd.textContent = "";
+  CATS.forEach(c => {
+    const s = catSum(c.id);
+    const k = catCount(c.id);
+    if (!k && !state.done[c.id]) return;
+    const p = catPlatCount(c.id);
+    const r = document.createElement("div");
+    r.className = "brow";
+    const platInfo = k ? " · H" + p.html + " W" + p.widget + " Б" + p.bot + " M" + p.mini : "";
+    r.innerHTML = '<span class="bn">' + c.s + (state.done[c.id] ? ' ✓' : '') + '</span>' +
+                  '<span class="bv">' + (k ? k + " · " + money(s) + platInfo : "просмотрено") + '</span>';
+    bd.appendChild(r);
+  });
+  if (!bd.children.length) bd.innerHTML = '<div class="brow"><span class="bn">Пока пусто</span><span class="bv">0 ₽</span></div>';
+  prevTotal = t;
+}
+
+/* ============================================================
+ * UNDO / TOAST
+ * ============================================================ */
+const snapshot = () => JSON.stringify({ sel: state.sel, done: state.done });
+function undo() {
+  if (!undoSnap) return;
+  const s = JSON.parse(undoSnap);
+  state.sel = s.sel; state.done = s.done; undoSnap = null;
+  save(); renderTools(); renderSummary(); updateTabs(); renderCatChips();
+  if ($("orderDlg").open) renderOrderList();
+  showToast("Действие отменено");
+}
+function showToast(msg, withUndo) {
+  $("toastMsg").textContent = msg;
+  $("toastUndo").hidden = !withUndo;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), TOAST_DURATION);
+}
+
+/* ============================================================
+ * МАССОВЫЕ
+ * ============================================================ */
+function mergeMany(items, ver) {
+  let added = 0, up = 0;
+  items.forEach(({ toolId, plat }) => {
+    const key = itemKey(toolId, plat);
+    const cur = state.sel[key];
+    if (!cur) { state.sel[key] = ver; added++; }
+    else if (cur === "basic" && ver === "pro") { state.sel[key] = "pro"; up++; }
+  });
+  save(); renderTools(); renderSummary(); updateTabs(); renderCatChips();
+  if ($("orderDlg").open) renderOrderList();
+  return { added, up };
+}
+
+/* ============================================================
+ * ЭКСПОРТ
+ * ============================================================ */
+function specLines() {
+  const out = [];
+  CATS.forEach(c => {
+    toolsOf(c.id).forEach(t => {
+      PLAT_LIST.forEach(p => {
+        const ver = state.sel[itemKey(t.id, p)];
+        if (!ver) return;
+        out.push({
+          cat: c.n, n: t.n, plat: platLabel(t, p),
+          ver: ver === "pro" ? "Pro" : "Базовый",
+          price: priceOf(t, ver, p),
+          feat: (ver === "pro" ? t.fp : t.fb) + ". " + PLATFORMS[p].extra
+        });
+      });
+    });
+  });
+  return out;
+}
+
+function orderText() {
+  const l = ["Заказ инструментов для селлера", "Дата: " + new Date().toLocaleString("ru-RU"), ""];
+  CATS.forEach(c => {
+    const items = [];
+    toolsOf(c.id).forEach(t => PLAT_LIST.forEach(p => {
+      const ver = state.sel[itemKey(t.id, p)];
+      if (ver) items.push({ t, p, ver });
+    }));
+    if (!items.length) return;
+    l.push(c.n + (state.done[c.id] ? " (зафиксирована)" : ""));
+    items.forEach(({ t, p, ver }) => l.push("- " + t.n + " · " + platLabel(t, p) + " · " + (ver === "pro" ? (t.svc ? "расширенный" : "Pro") : (t.svc ? "стандарт" : "базовый")) + " — " + money(priceOf(t, ver, p))));
+    l.push("Подытог: " + money(catSum(c.id)), "");
+  });
+  l.push("Итого: " + money(total()), "Предоплата 50%: " + money(prepay()), "Остаток: " + money(rest()), "Позиций: " + count());
+  return l.join("\n");
+}
+
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  return new Promise((res, rej) => {
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    ta.remove(); ok ? res() : rej();
+  });
+}
+
+function copyOrder() {
+  if (!count()) return showToast("Заказ пуст");
+  copyText(orderText()).then(() => showToast("Заказ скопирован, " + money(total()))).catch(() => showToast("Не удалось скопировать"));
+}
+
+function downloadCSV() {
+  if (!count()) return showToast("Заказ пуст");
+  const rows = [["Категория","Инструмент","Платформа","Версия","Цена, ₽"]];
+  specLines().forEach(s => rows.push([s.cat, s.n, s.plat, s.ver, s.price]));
+  rows.push(["Итого","","","",total()],["Предоплата 50%","","","",prepay()],["Остаток","","","",rest()]);
+  const csv = "\uFEFF" + rows.map(r => r.map(x => '"' + String(x).replace(/"/g,'""') + '"').join(";")).join("\r\n");
+  const u = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = u; a.download = "zakaz-instrumenty.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+  showToast("CSV скачан");
+}
+
+/* ============================================================
+ * ДИАЛОГИ
+ * ============================================================ */
+function renderOrderList() {
+  const box = $("orderList");
+  box.textContent = "";
+  if (!count()) {
+    box.innerHTML = '<p style="color:var(--muted);font-size:14px;margin:0">Заказ пуст. Выберите инструменты, сумма сохранится между категориями.</p>';
+    return;
+  }
+  CATS.forEach(c => {
+    const items = [];
+    toolsOf(c.id).forEach(t => PLAT_LIST.forEach(p => {
+      const ver = state.sel[itemKey(t.id, p)];
+      if (ver) items.push({ t, p, ver });
+    }));
+    if (!items.length) return;
+    const g = document.createElement("div");
+    g.className = "ogroup";
+    g.innerHTML = '<h4><span>' + c.n + (state.done[c.id] ? " · зафиксирована" : "") + '</span><span>' + money(catSum(c.id)) + '</span></h4>';
+    items.forEach(({ t, p, ver }) => {
+      const r = document.createElement("div");
+      r.className = "oline";
+      r.innerHTML = '<span class="on">' + t.n + '<span class="ov"> · ' + platLabel(t, p) + ' · ' + (ver === "pro" ? (t.svc ? "расширенный" : "Pro") : (t.svc ? "стандарт" : "базовый")) + '</span></span>' +
+                    '<span class="op">' + money(priceOf(t, ver, p)) + '</span>';
+      const rm = document.createElement("button");
+      rm.className = "x"; rm.setAttribute("aria-label", "Убрать " + t.n);
+      rm.innerHTML = '<svg class="ic"><use href="#i-trash"/></svg>';
+      rm.addEventListener("click", () => {
+        undoSnap = snapshot();
+        setVersion(t.id, p, "none", true);
+        showToast(t.n + " · " + PLATFORMS[p].short + " убран", true);
+      });
+      r.appendChild(rm);
+      g.appendChild(r);
+    });
+    box.appendChild(g);
+  });
+}
+
+function fillDetail(id) {
+  const t = toolById(id);
+  const c = catById(t.cat);
+  $("detailDlg").dataset.id = id;
+  $("detailDlg").style.setProperty("--c", c.c);
+  $("detailTitle").textContent = t.n;
+  const f = $("detailFoot");
+  f.textContent = "";
+  const mk = (l, ver, plat, cls) => {
+    const b = document.createElement("button");
+    b.textContent = l;
+    if (cls) b.className = cls;
+    b.addEventListener("click", () => setVersion(id, plat, ver));
+    f.appendChild(b);
+  };
+
+  if (t.svc) {
+    const cur = state.sel[itemKey(id, "html")] || "none";
+    const bP = priceOf(t, "basic", "html"), pP = priceOf(t, "pro", "html");
+    $("detailBody").innerHTML =
+      '<span class="tag">' + c.n + '</span>' +
+      '<p style="color:var(--muted);font-size:14px;margin:0 0 10px">' + t.pain + '</p>' +
+      '<table class="cmp"><tr><th>Вариант</th><th>Что входит</th><th>Цена</th><th>В заказе</th></tr>' +
+      '<tr><td>Стандарт</td><td>' + t.fb + '.</td><td>' + money(bP) + '</td><td>' + (cur === "basic" ? "Стандарт" : "—") + '</td></tr>' +
+      '<tr><td>Расширенный</td><td>' + t.fp + '.</td><td>' + money(pP) + '</td><td>' + (cur === "pro" ? "Расширенный" : "—") + '</td></tr>' +
+      '</table>' +
+      '<p style="font-size:13px;color:var(--muted);margin:0">Услуга выполняется на вашей площадке или в вашей инфраструктуре, сроки согласовываются отдельно.</p>';
+    if (cur !== "basic") mk("Стандарт · " + money(bP), "basic", "html", "ghost");
+    if (cur !== "pro") mk("Расширенный · " + money(pP), "pro", "html", "ghost");
+    if (cur !== "none") mk("Убрать услугу", "none", "html", "danger");
+    return;
+  }
+
+  let rows = "";
+  PLAT_LIST.forEach(p => {
+    const P = PLATFORMS[p];
+    const ver = state.sel[itemKey(id, p)] || "none";
+    rows += '<tr><td>' + P.label + '</td>' +
+      '<td>' + t.fb + '. ' + P.extra + '</td>' +
+      '<td>' + money(priceOf(t, "basic", p)) + '</td>' +
+      '<td>' + money(priceOf(t, "pro", p)) + '</td>' +
+      '<td>' + (ver === "none" ? "—" : ver === "pro" ? "Pro" : "Базовый") + '</td></tr>';
+  });
+  $("detailBody").innerHTML =
+    '<span class="tag">' + c.n + '</span>' +
+    '<p style="color:var(--muted);font-size:14px;margin:0 0 10px">' + t.pain + '</p>' +
+    '<table class="cmp"><tr><th>Платформа</th><th>Что входит</th><th>Базовый</th><th>Pro</th><th>В заказе</th></tr>' + rows + '</table>' +
+    '<p style="font-size:13px;color:var(--muted);margin:0">Pro: ' + t.fp + '</p>';
+  PLAT_LIST.forEach(p => {
+    const key = itemKey(id, p);
+    const cur = state.sel[key] || "none";
+    if (cur !== "basic") mk(PLATFORMS[p].short + " баз " + money(priceOf(t, "basic", p)), "basic", p, "ghost");
+    if (cur !== "pro") mk(PLATFORMS[p].short + " Pro " + money(priceOf(t, "pro", p)), "pro", p, "ghost");
+    if (cur !== "none") mk(PLATFORMS[p].short + " убрать", "none", p, "danger");
+  });
+}
+
+/* ============================================================
+ * ЧЕКАУТ
+ * ============================================================ */
+function briefText() {
+  return "Обсуждение заказа инструментов\n\n" + orderText() +
+    "\n\nУсловия: срок " + state.terms.days + " дней, правок " + state.terms.rev +
+    ", поддержка " + state.terms.sup + " дней, формат: " + DELIV[state.terms.del] +
+    ".\nПожелания: " + (state.terms.comment || "нет") +
+    "\nСвязь: " + state.terms.chan + ", " + state.terms.contact;
+}
+
+function contractText() {
+  const d = new Date().toLocaleDateString("ru-RU");
+  const spec = specLines();
+  const L = [];
+  L.push("ДОГОВОР № " + state.contractNo, "возмездного оказания услуг по разработке цифровых инструментов", d, "");
+  L.push(state.ex.name + ", ИНН " + state.ex.inn + ", плательщик налога на профессиональный доход, именуемый Исполнитель, в лице законного представителя (опекуна) — действующего на основании решения органа опеки, и " +
+         state.cu.name + (state.cu.inn ? ", ИНН " + state.cu.inn : "") + ", именуемый Заказчик, заключили настоящий договор.", "");
+  L.push("1. ПРЕДМЕТ",
+    "1.1. Исполнитель разрабатывает и передаёт Заказчику интерактивные инструменты для маркетплейсов в форматах HTML, встраиваемый виджет, Telegram-бот и Telegram Mini App, а также оказывает услуги по их настройке, доработке, обучению и сопровождению согласно Спецификации (Приложение 1).",
+    "1.2. Формат передачи: " + DELIV[state.terms.del] + ".",
+    "1.3. HTML-инструменты работают в браузере, боты и Mini App размещаются на сервере Заказчика или Исполнителя по согласованию.", "");
+  L.push("2. СТОИМОСТЬ И ОПЛАТА",
+    "2.1. Общая стоимость: " + money(total()) + ".",
+    "2.2. Предоплата 50%: " + money(prepay()) + ", вносится до начала работ.",
+    "2.3. Остаток 50%: " + money(rest()) + ", в течение 3 рабочих дней после приёмки.",
+    "2.4. Оплата производится на счёт Исполнителя; распоряжение денежными средствами осуществляется законным представителем (опекуном) в интересах Исполнителя.",
+    "2.5. Исполнитель формирует чек НПД на каждую поступившую оплату.", "");
+  L.push("3. СРОКИ И ПРАВКИ",
+    "3.1. Срок выполнения: " + state.terms.days + " календарных дней с момента подтверждения предоплаты.",
+    "3.2. Круги правок: " + state.terms.rev + ". Правки выполняются в рамках согласованной Спецификации.",
+    "3.3. Поддержка после передачи: " + (state.terms.sup === "0" ? "не входит" : state.terms.sup + " дней") + ".", "");
+  L.push("4. ПРИЁМКА",
+    "4.1. Заказчик проверяет результат в течение 3 рабочих дней с момента передачи.",
+    "4.2. При отсутствии мотивированного отказа в этот срок работа считается принятой.", "");
+  L.push("5. ПОДПИСАНИЕ",
+    "5.1. Стороны признают юридическую силу простой электронной подписи (код из СМС, нажатие кнопки «Подтверждаю») и усиленной квалифицированной электронной подписи (УКЭП через «Госключ»).",
+    "5.2. Договор, подписанный любым из указанных способов, имеет силу собственноручно подписанного.", "");
+  L.push("6. ПРАВА",
+    "6.1. Исключительное право на результаты переходит Заказчику после полной оплаты.",
+    "6.2. Использование фрагментов в портфолио Исполнителя возможно только с согласия Заказчика.", "");
+  L.push("7. РЕКВИЗИТЫ",
+    "Исполнитель: " + state.ex.name + ", ИНН " + state.ex.inn +
+      (state.ex.phone ? ", тел. " + state.ex.phone : "") +
+      (state.ex.bank ? ", банк " + state.ex.bank : "") +
+      (state.ex.card ? ", счёт/карта " + state.ex.card : "") +
+      (state.ex.email ? ", email " + state.ex.email : ""),
+    "Законный представитель (опекун): действует на основании решения органа опеки.",
+    "Заказчик: " + state.cu.name + (state.cu.inn ? ", ИНН " + state.cu.inn : "") + ", контакт " + state.cu.contact, "",
+    "Исполнитель (в лице опекуна) ______________",
+    "Заказчик ______________", "");
+  L.push("ПРИЛОЖЕНИЕ 1. СПЕЦИФИКАЦИЯ");
+  spec.forEach((s, i) => L.push((i + 1) + ". " + s.n + " — " + s.plat + ", " + s.ver + ", " + s.cat + ", " + money(s.price) + ". Состав: " + s.feat));
+  L.push("", "Итого: " + money(total()), "Предоплата 50%: " + money(prepay()), "Остаток после приёмки: " + money(rest()));
+  if (state.terms.comment) L.push("", "Пожелания Заказчика: " + state.terms.comment);
+  return L.join("\n");
+}
+
+function showErr(step, list) {
+  const el = $("err" + step);
+  el.textContent = "";
+  el.hidden = !list.length;
+  list.forEach(t => {
+    const li = document.createElement("li");
+    li.textContent = t;
+    el.appendChild(li);
+  });
+}
+
+function readTerms() {
+  state.terms = {
+    days: Number($("tDays").value),
+    rev: $("tRev").value,
+    sup: $("tSup").value,
+    del: $("tDel").value,
+    chan: $("tChan").value,
+    contact: $("tContact").value.trim(),
+    comment: $("tComment").value.trim()
+  };
+  save();
+}
+
+function readParties() {
+  state.ex = {
+    name: $("exName").value.trim(),
+    inn: $("exInn").value.trim(),
+    phone: $("exPhone").value.trim(),
+    bank: $("exBank").value.trim(),
+    card: $("exCard").value.trim(),
+    email: $("exEmail").value.trim()
+  };
+  state.cu = {
+    name: $("cuName").value.trim(),
+    inn: $("cuInn").value.trim(),
+    contact: $("cuContact").value.trim()
+  };
+  save();
+}
+
+function validStep(s) {
+  if (s === 0) {
+    readTerms();
+    const e = [];
+    if (!(state.terms.days >= 1 && state.terms.days <= 90)) e.push("Срок от 1 до 90 дней");
+    if (state.terms.contact.length < 3) e.push("Укажите email или Telegram для договора и демо");
+    showErr(0, e);
+    return !e.length;
+  }
+  if (s === 1) {
+    readParties();
+    const e = [];
+    if (state.ex.name.length < 3) e.push("ФИО исполнителя");
+    if (!innOk(state.ex.inn)) e.push("ИНН исполнителя: 10 или 12 цифр");
+    if (!state.ex.phone && !state.ex.card) e.push("Телефон для СБП или номер карты");
+    if (state.cu.name.length < 3) e.push("ФИО или организация заказчика");
+    if (state.cu.inn && !innOk(state.cu.inn)) e.push("ИНН заказчика: 10 или 12 цифр");
+    if (state.cu.contact.length < 3) e.push("Контакт заказчика");
+    showErr(1, e);
+    return !e.length;
+  }
+  if (s === 2) {
+    const ok = $("agreeBox").checked;
+    state.agreed = ok;
+    save();
+    showErr(2, ok ? [] : ["Подтвердите, что условия обсуждены и договор проверен"]);
+    return ok;
+  }
+  if (s === 3) {
+    readParties();
+    const e = [];
+    if (state.payMethod === "sbp" && !state.ex.phone) e.push("Для СБП нужен телефон исполнителя");
+    if (state.payMethod === "card" && !state.ex.card) e.push("Для перевода нужна карта исполнителя");
+    if (state.payMethod === "invoice" && (!state.ex.card || !state.ex.inn)) e.push("Для счёта нужны ИНН и счёт исполнителя");
+    showErr(3, e);
+    return !e.length;
+  }
+  return true;
+}
+
+function renderPay() {
+  $("payAmt").textContent = money(prepay());
+  $("payRest").textContent = "Остаток " + money(rest()) + " после приёмки. Договор № " + state.contractNo;
+  $("payPurpose").textContent = "Предоплата 50% по договору " + state.contractNo + " за разработку инструментов";
+  document.querySelectorAll(".paytab").forEach(b =>
+    b.setAttribute("aria-pressed", b.dataset.m === state.payMethod ? "true" : "false"));
+  const rows = [];
+  if (state.payMethod === "sbp") rows.push(["Получатель", state.ex.name], ["Телефон", state.ex.phone || "не указан"], ["Банк", state.ex.bank || "любой банк получателя"]);
+  if (state.payMethod === "card") rows.push(["Получатель", state.ex.name], ["Карта", state.ex.card || "не указана"], ["Банк", state.ex.bank || "не указан"]);
+  if (state.payMethod === "invoice") rows.push(["Получатель", state.ex.name], ["ИНН", state.ex.inn], ["Счёт", state.ex.card || "не указан"], ["Банк", state.ex.bank || "не указан"]);
+  rows.push(["Сумма", money(prepay())]);
+  const box = $("payReq");
+  box.textContent = "";
+  rows.forEach(([k, v]) => {
+    const r = document.createElement("div");
+    r.className = "reqrow";
+    r.innerHTML = '<span><span class="rk">' + k + '</span><br><span class="rv">' + v + '</span></span>';
+    const b = document.createElement("button");
+    b.className = "ghost small"; b.textContent = "Копировать";
+    b.addEventListener("click", () => copyText(String(v)).then(() => showToast(k + " скопирован")));
+    r.appendChild(b);
+    box.appendChild(r);
+  });
+}
+
+function setCkStep(s) {
+  ckStep = s;
+  for (let i = 0; i <= 4; i++) $("ck" + i).hidden = i !== s;
+  document.querySelectorAll(".stp").forEach(el => {
+    const k = Number(el.dataset.s);
+    el.classList.toggle("cur", k === s);
+    el.classList.toggle("ok", k < s);
+  });
+  $("ckBack").hidden = s === 0 || s === 4;
+  $("ckNext").textContent = s === 3 ? "Я оплатил предоплату 50%" : s === 2 ? "Перейти к предоплате" : "Далее";
+  $("ckNext").hidden = s === 4;
+  $("ckHint").textContent = s === 0 ? "Шаг 1 из 4" : s === 1 ? "Шаг 2 из 4" : s === 2 ? "Шаг 3 из 4" : s === 3 ? "Шаг 4 из 4" : "";
+  if (s === 2) {
+    if (!state.contractNo) {
+      state.contractNo = "Д-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + String(Date.now()).slice(-4);
+      save();
+    }
+    $("contractText").textContent = contractText();
+    $("agreeBox").checked = state.agreed;
+  }
+  if (s === 3) renderPay();
+  $("checkoutDlg").querySelector(".dbody").scrollTop = 0;
+}
+
+function openCheckout() {
+  if (!count()) return showToast("Сначала выберите инструменты");
+  $("tDays").value = state.terms.days;
+  $("tRev").value = state.terms.rev;
+  $("tSup").value = state.terms.sup;
+  $("tDel").value = state.terms.del;
+  $("tChan").value = state.terms.chan;
+  $("tContact").value = state.terms.contact;
+  $("tComment").value = state.terms.comment;
+  $("exName").value = state.ex.name;
+  $("exInn").value = state.ex.inn;
+  $("exPhone").value = state.ex.phone;
+  $("exBank").value = state.ex.bank;
+  $("exCard").value = state.ex.card;
+  $("exEmail").value = state.ex.email;
+  $("cuName").value = state.cu.name;
+  $("cuInn").value = state.cu.inn;
+  $("cuContact").value = state.cu.contact || state.terms.contact;
+  const bl = $("briefLinks");
+  bl.textContent = "";
+  if (SOCIALS.telegram) {
+    const a = document.createElement("a");
+    a.href = SOCIALS.telegram; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "Обсудить в Telegram";
+    a.style.cssText = "color:var(--accent);font-size:14px;align-self:center";
+    bl.appendChild(a);
+  }
+  if (SOCIALS.vk) {
+    const a = document.createElement("a");
+    a.href = SOCIALS.vk; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "Обсудить во ВКонтакте";
+    a.style.cssText = "color:var(--accent);font-size:14px;align-self:center";
+    bl.appendChild(a);
+  }
+  renderSummary();
+  setCkStep(0);
+  $("checkoutDlg").showModal();
+}
+
+function finalizeOrder() {
+  const no = "З-" + String(Date.now()).slice(-6);
+  lastOrder = {
+    no,
+    date: new Date().toLocaleString("ru-RU"),
+    contractNo: state.contractNo,
+    total: total(), prepay: prepay(), rest: rest(),
+    items: specLines(),
+    terms: Object.assign({}, state.terms),
+    ex: Object.assign({}, state.ex),
+    cu: Object.assign({}, state.cu),
+    method: state.payMethod,
+    status: "awaiting_confirmation"
+  };
+  try { localStorage.setItem(ORDERKEY, JSON.stringify(lastOrder)); } catch (e) {}
+  $("doneInfo").textContent = "Заказ " + no + " по договору " + state.contractNo +
+    ". Сумма " + money(lastOrder.total) + ", предоплата " + money(lastOrder.prepay) +
+    ", остаток " + money(lastOrder.rest) + ".";
+  setCkStep(4);
+  renderSummary();
+  showToast("Заказ " + no + " оформлен");
+}
+
+function orderMsg() {
+  return "Заказ " + lastOrder.no + " по договору " + lastOrder.contractNo +
+    "\nПредоплата 50% " + money(lastOrder.prepay) + " отправлена способом: " +
+    (lastOrder.method === "sbp" ? "СБП" : lastOrder.method === "card" ? "карта" : "счёт") +
+    "\nСумма заказа " + money(lastOrder.total) + ", остаток " + money(lastOrder.rest) + " после приёмки" +
+    "\nСрок " + lastOrder.terms.days + " дней, правок " + lastOrder.terms.rev +
+    ", поддержка " + lastOrder.terms.sup + " дней" +
+    "\nПрошу подтвердить поступление и начать работу.";
+}
+
+/* ============================================================
+ * ОБРАБОТЧИКИ
+ * ============================================================ */
+$("tools").addEventListener("click", e => {
+  const pbtn = e.target.closest(".platbar button[data-plat]");
+  if (pbtn) { setActivePlat(pbtn.dataset.id, pbtn.dataset.plat); return; }
+
+  const d = e.target.closest("[data-detail]");
+  if (d) { fillDetail(d.dataset.detail); $("detailDlg").showModal(); return; }
+
+  const closeD = e.target.closest("[data-close-demo]");
+  if (closeD) {
+    const card = closeD.closest(".tool");
+    const demo = card && card.querySelector(".demo");
+    if (demo) demo.remove();
+    return;
+  }
+
+  const calcD = e.target.closest("[data-calc-demo]");
+  if (calcD) {
+    const demoKey = calcD.dataset.calcDemo;
+    const demo = DEMOS[demoKey];
+    const card = calcD.closest(".tool");
+    const resBox = card.querySelector(".dres");
+    if (!demo) { resBox.innerHTML = '<span class="bad">Демо недоступно</span>'; return; }
+    const { ok, vals } = readDemoVals(demo, card);
+    if (!ok) {
+      resBox.innerHTML = '<span class="bad">Проверьте числа</span>';
+      return;
+    }
+    try {
+      resBox.innerHTML = demoRowsHtml(demo.calc(vals));
+    } catch (err) {
+      resBox.innerHTML = '<span class="bad">Ошибка расчёта</span>';
+    }
+    return;
+  }
+});
+
+$("tools").addEventListener("change", e => {
+  const r = e.target.closest('input[type="radio"]');
+  if (!r) return;
+  const m = r.name.match(/^v-([a-z]\d+)-(\w+)$/);
+  if (!m) return;
+  setVersion(m[1], m[2], r.value);
+});
+
+$("addRec").addEventListener("click", () => {
+  const r = recommend(state.cat);
+  if (!r) return;
+  const items = r.tools.map(id => ({ toolId: id, plat: r.plat }));
+  const m = mergeMany(items, r.ver);
+  showToast("Добавлено " + m.added + (m.up ? ", улучшено до Pro " + m.up : "") + ". Итого " + money(total()));
+});
+
+/* Живое демо: переключение инструмента, добавление в заказ, карточка */
+$("livePick").addEventListener("change", e => {
+  state.live[state.cat] = e.target.value;
+  save();
+  drawLiveDemo(e.target.value);
+});
+$("liveAdd").addEventListener("click", () => {
+  const id = $("liveAdd").dataset.id || state.live[state.cat];
+  const t = toolById(id);
+  if (!t) return;
+  const key = itemKey(id, "html");
+  if (state.sel[key] === "pro") {
+    showToast(t.n + " уже в заказе в версии Pro");
+    return;
+  }
+  setVersion(id, "html", liveVersion(id));
+});
+$("liveMore").addEventListener("click", () => {
+  const id = $("liveAdd").dataset.id || state.live[state.cat];
+  if (!id) return;
+  fillDetail(id);
+  $("detailDlg").showModal();
+});
+$("addAllBasic").addEventListener("click", () => {
+  const items = toolsOf(state.cat).map(t => ({ toolId: t.id, plat: "html" }));
+  const m = mergeMany(items, "basic");
+  showToast("Базовые HTML добавлены: " + m.added);
+});
+$("addAllPro").addEventListener("click", () => {
+  const items = toolsOf(state.cat).map(t => ({ toolId: t.id, plat: "html" }));
+  const m = mergeMany(items, "pro");
+  showToast("Pro HTML добавлены: " + m.added + ", улучшено " + m.up);
+});
+$("addAllBot").addEventListener("click", () => {
+  const items = toolsOf(state.cat).map(t => ({ toolId: t.id, plat: "bot" }));
+  const m = mergeMany(items, "basic");
+  showToast("Боты добавлены: " + m.added + ", улучшено " + m.up);
+});
+$("addAllMini").addEventListener("click", () => {
+  const items = toolsOf(state.cat).map(t => ({ toolId: t.id, plat: "mini" }));
+  const m = mergeMany(items, "basic");
+  showToast("Mini App добавлены: " + m.added + ", улучшено " + m.up);
+});
+$("clearCat").addEventListener("click", () => {
+  const ids = [];
+  eachItem((k, t) => { if (t.cat === state.cat) ids.push(k); });
+  if (!ids.length) return showToast("Категория пуста");
+  undoSnap = snapshot();
+  ids.forEach(k => delete state.sel[k]);
+  state.done[state.cat] = false;
+  save(); renderTools(); renderSummary(); updateTabs(); renderCatChips();
+  showToast("Категория очищена", true);
+});
+$("confirmCat").addEventListener("click", () => {
+  state.done[state.cat] = true;
+  save(); updateTabs(); renderCatChips(); renderSummary();
+  const i = CATS.findIndex(c => c.id === state.cat);
+  let next = null;
+  for (let k = 1; k <= CATS.length; k++) {
+    const c = CATS[(i + k) % CATS.length];
+    if (!state.done[c.id]) { next = c; break; }
+  }
+  if (next) { showToast("Категория зафиксирована. Дальше: " + next.s); switchCat(next.id); }
+  else {
+    showToast("Все категории просмотрены. Итого " + money(total()));
+    renderOrderList();
+    $("orderDlg").showModal();
+  }
+});
+
+$("fSearch").addEventListener("input", e => { state.f.q = e.target.value; save(); renderTools(); });
+$("fPlat").addEventListener("change", e => { state.f.p = e.target.value; save(); renderTools(); });
+$("fVer").addEventListener("change", e => { state.f.v = e.target.value; save(); renderTools(); });
+$("fSort").addEventListener("change", e => { state.f.s = e.target.value; save(); renderTools(); });
+$("resetFilters").addEventListener("click", () => {
+  state.f = { q: "", v: "all", p: "all", s: "catalog" };
+  save();
+  $("fSearch").value = ""; $("fPlat").value = "all"; $("fVer").value = "all"; $("fSort").value = "catalog";
+  renderTools();
+});
+
+["openOrder","openOrderMob"].forEach(id => $(id).addEventListener("click", () => {
+  renderOrderList(); $("orderDlg").showModal();
+}));
+["copyOrder","copyOrder2"].forEach(id => $(id).addEventListener("click", copyOrder));
+["csvOrder","csvOrder2"].forEach(id => $(id).addEventListener("click", downloadCSV));
+
+function clearAll() {
+  if (!count()) return showToast("Заказ пуст");
+  undoSnap = snapshot();
+  state.sel = {}; state.done = {};
+  save(); renderTools(); renderSummary(); updateTabs(); renderCatChips();
+  if ($("orderDlg").open) renderOrderList();
+  showToast("Заказ очищен", true);
+}
+["clearAll","clearAll2"].forEach(id => $(id).addEventListener("click", clearAll));
+
+$("toastUndo").addEventListener("click", undo);
+
+["checkoutBtn","checkoutBtnMob","checkoutBtn2"].forEach(id => $(id).addEventListener("click", () => {
+  if ($("orderDlg").open) $("orderDlg").close();
+  openCheckout();
+}));
+
+$("ckBack").addEventListener("click", () => setCkStep(Math.max(0, ckStep - 1)));
+$("ckNext").addEventListener("click", () => {
+  if (!validStep(ckStep)) return;
+  if (ckStep === 3) finalizeOrder();
+  else setCkStep(ckStep + 1);
+});
+$("agreeBox").addEventListener("change", () => { state.agreed = $("agreeBox").checked; save(); showErr(2, []); });
+
+document.querySelectorAll(".paytab").forEach(b => b.addEventListener("click", () => {
+  state.payMethod = b.dataset.m;
+  save(); renderPay(); showErr(3, []);
+}));
+
+$("copyPurpose").addEventListener("click", () =>
+  copyText($("payPurpose").textContent).then(() => showToast("Назначение платежа скопировано")));
+$("copyBrief").addEventListener("click", () => {
+  readTerms();
+  copyText(briefText()).then(() => showToast("Бриф скопирован, отправьте исполнителю")).catch(() => showToast("Не удалось скопировать"));
+});
+$("copyContract").addEventListener("click", () =>
+  copyText(contractText()).then(() => showToast("Договор скопирован")));
+$("docContract").addEventListener("click", () => {
+  const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Договор</title></head><body><pre style="font:12pt/1.6 Consolas,monospace;white-space:pre-wrap">' +
+    contractText().replace(/&/g,"&amp;").replace(/</g,"&lt;") +
+    '</pre></body></html>';
+  const u = URL.createObjectURL(new Blob(["\ufeff", html], { type: "application/msword" }));
+  const a = document.createElement("a");
+  a.href = u; a.download = "dogovor-" + state.contractNo + ".doc"; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+  showToast("Договор скачан");
+});
+$("printContract").addEventListener("click", () => {
+  $("printArea").textContent = contractText();
+  window.print();
+});
+$("genPdf").addEventListener("click", () => {
+  $("printArea").textContent = contractText();
+  showToast("Откроется окно печати — выберите «Сохранить как PDF», затем подпишите файл в «Госключ»");
+  setTimeout(() => window.print(), 600);
+});
+
+/* Финальный экран чекаута */
+$("copyOrderMsg").addEventListener("click", () => {
+  if (!lastOrder) return showToast("Заказ не найден");
+  copyText(orderMsg()).then(() => showToast("Сообщение исполнителю скопировано")).catch(() => showToast("Не удалось скопировать"));
+});
+$("doneClose").addEventListener("click", () => { if ($("checkoutDlg").open) $("checkoutDlg").close(); });
+
+/* Закрытие любых диалогов по data-close */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-close]");
+  if (!b) return;
+  const dlg = $(b.dataset.close);
+  if (dlg && dlg.open) dlg.close();
+});
+
+/* Диалог «О разработчике» */
+$("aboutBtn").addEventListener("click", () => $("aboutDlg").showModal());
+
+/* Печать: если область пуста — подставим актуальный договор */
+window.addEventListener("beforeprint", () => {
+  if (!$("printArea").textContent.trim() && count()) $("printArea").textContent = contractText();
+});
+
+/* ============================================================
+ * ЗАПУСК
+ * ============================================================ */
+function init() {
+  restore();
+  renderSocials();
+  buildTabs();
+  renderCategory();
+  updateTabs();
+  renderSummary();
+}
+init();
+
+window.addEventListener("beforeunload", save);
+})();
+</script>
+</body>
+</html>
